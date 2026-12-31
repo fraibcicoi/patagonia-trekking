@@ -876,10 +876,91 @@
       min-height: 64px;
     }
 
+    /* Auth Gate */
+    #auth-gate {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #0b253c 0%, #12496e 55%, #166b63 100%);
+    }
+    .auth-card {
+      background: #fff;
+      color: var(--text);
+      width: min(440px, 100%);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,.32);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .auth-card h1 { margin: 0; font-size: 1.45rem; color: var(--primary-dark); }
+    .auth-card p { margin: 0; font-size: .92rem; color: var(--muted); }
+    .btn-google {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .65rem;
+      width: 100%;
+      padding: .75rem 1.2rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1f2937;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,.07);
+      transition: background .15s ease, transform .1s ease;
+    }
+    .btn-google:hover { background: #f8fafc; }
+    .btn-google:active { transform: scale(.98); }
+    .auth-err {
+      width: 100%;
+      background: #fdeaea;
+      color: #8e1b1b;
+      border: 1px solid #f5c2c2;
+      border-radius: 10px;
+      padding: .65rem .85rem;
+      font-size: .84rem;
+      font-weight: 600;
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .22rem .65rem .22rem .25rem;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .user-chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+  <!-- Google Sign-In Gate (shown until one of the 4 authorized Google accounts logs in) -->
+  <section id="auth-gate" aria-label="Accesso riservato">
+    <div class="auth-card">
+      <div style="font-size:2.6rem; line-height:1;">🏔️</div>
+      <h1>Patagonia & Terra del Fuoco</h1>
+      <p>Area privata del gruppo di viaggio. Accedi con uno dei <strong>4 account Google autorizzati</strong> per visualizzare alloggi, 58 gite, meteo, voti e commenti.</p>
+      <button type="button" id="btn-google-login" class="btn-google">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Accedi con Google
+      </button>
+      <div id="auth-status" style="font-size:.82rem; color:var(--muted);">Verifica sessione in corso...</div>
+      <div id="auth-error" class="auth-err hidden" role="alert"></div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="hidden">
   <header class="hero">
     <div class="container">
       <div class="hero-top">
@@ -937,15 +1018,15 @@
     </details>
 
     <!-- Voter Identity & Live Sync Bar -->
-    <section class="voter-bar" aria-label="Identità votante e sincronizzazione">
+    <section class="voter-bar" aria-label="Utente connesso e sincronizzazione">
       <div class="voter-left">
-        <label for="voter-name-input">👤 Chi sei (per votare e commentare):</label>
-        <input type="text" id="voter-name-input" maxlength="24" placeholder="Es. Fabio, Sonia, Giorgio..." autocomplete="given-name" />
+        <span id="user-chip" class="user-chip"></span>
         <button type="button" id="btn-sort-votes" class="pill-btn" aria-pressed="false">🏆 Ordina per classifica voti</button>
       </div>
-      <div style="display:flex; align-items:center; gap:.5rem;">
+      <div style="display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;">
         <span id="sync-status" class="sync-status">⏳ Connessione voti live...</span>
         <button type="button" id="btn-refresh-sync" class="btn btn-outline btn-sm" aria-label="Aggiorna voti e commenti">🔄</button>
+        <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Esci</button>
       </div>
     </section>
 
@@ -1084,15 +1165,40 @@
     </div>
   </dialog>
 
+  </div> <!-- /#app-shell -->
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data.js?v=4"></script>
-  <script>
-    const DATA = window.PATAGONIA_DATA;
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+
+    const FIREBASE_CONFIG = {
+      projectId: "patagonia-trekking-27",
+      appId: "1:922712052614:web:32e58d680327735b7b5207",
+      databaseURL: "https://patagonia-trekking-27-default-rtdb.europe-west1.firebasedatabase.app",
+      storageBucket: "patagonia-trekking-27.firebasestorage.app",
+      apiKey: "AIzaSyCBiLb09wNTu6tqfBrx9OJ07EsKPgboHds",
+      authDomain: "patagonia-trekking-27.firebaseapp.com",
+      messagingSenderId: "922712052614",
+    };
+    const DB_URL = FIREBASE_CONFIG.databaseURL;
+
+    const fbApp = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(fbApp);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    let DATA = null;
+    let currentUser = null;
+    let appBooted = false;
+    let syncTimer = null;
+
     const PHASE_COLORS = { fase1: '#1e88e5', fase2: '#2e7d32', fase3: '#ef6c00', fase4: '#c62828' };
     const PHASE_SHORT = { fase1: 'El Calafate', fase2: 'El Chaltén', fase3: 'Natales & TdP', fase4: 'Ushuaia' };
     const KID_RANK = { top: 1, buona: 2, impegnativa: 3, no: 4 };
     const KID_TEXT = { top: '🟢 TOP 5 anni', buona: '🟡 Buona (5a allenata)', impegnativa: '🟠 Impegnativa/Parziale', no: '🔴 Sconsigliata 5a' };
     const ACCESS_RANK = { autonoma: 1, barca: 2, tour: 3 };
+    const VOTE_EMOJI = { 2: '🔥', 1: '👍', 0: '⏭️' };
 
     const state = {
       phase: 'all',
@@ -1103,14 +1209,11 @@
       query: '',
       view: 'cards',
       sortByVotes: false,
-      voterName: localStorage.getItem('patagonia_voter_name') || '',
-      votes: {},    // { hikeId: { voterKey: 0|1|2 } }
-      comments: {}, // { hikeId: { commentId: { author, text, ts } } }
+      voterName: '',
+      votes: {},
+      comments: {},
       compareIds: new Set(['06_laguna_capri', '10_laguna_torre_mirador_maestri', '18_mirador_cuernos_salto_grande', '27_laguna_esmeralda']),
     };
-
-    const DB_URL = DATA.firebaseDbUrl || '';
-    const VOTE_EMOJI = { 2: '🔥', 1: '👍', 0: '⏭️' };
 
     function escHtml(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1120,18 +1223,14 @@
       return name.trim().replace(/[.#$\[\]\/]/g, '').slice(0, 24);
     }
 
+    async function getAuthQuery() {
+      if (!currentUser) throw new Error('Not authenticated');
+      const token = await currentUser.getIdToken();
+      return `?auth=${encodeURIComponent(token)}`;
+    }
+
     function ensureVoterName() {
-      let n = voterKeyFromName(state.voterName);
-      if (!n) {
-        const input = document.getElementById('voter-name-input');
-        const entered = prompt('Inserisci il tuo nome (es. Fabio, Sonia, Giorgio) per salvare voti e commenti:');
-        if (!entered || !voterKeyFromName(entered)) return null;
-        n = voterKeyFromName(entered);
-        state.voterName = n;
-        localStorage.setItem('patagonia_voter_name', n);
-        if (input) input.value = n;
-      }
-      return n;
+      return voterKeyFromName(state.voterName) || null;
     }
 
     function getHikeStats(hikeId) {
@@ -1147,14 +1246,15 @@
     }
 
     async function syncFromFirebase() {
-      if (!DB_URL) return;
+      if (!DB_URL || !currentUser || !DATA) return;
       const statusEl = document.getElementById('sync-status');
       try {
+        const aq = await getAuthQuery();
         const [vRes, cRes] = await Promise.all([
-          fetch(`${DB_URL}/votes.json`, { cache: 'no-store' }),
-          fetch(`${DB_URL}/comments.json`, { cache: 'no-store' }),
+          fetch(`${DB_URL}/votes.json${aq}`, { cache: 'no-store' }),
+          fetch(`${DB_URL}/comments.json${aq}`, { cache: 'no-store' }),
         ]);
-        if (!vRes.ok || !cRes.ok) throw new Error('HTTP error');
+        if (!vRes.ok || !cRes.ok) throw new Error('HTTP ' + vRes.status);
         state.votes = (await vRes.json()) || {};
         state.comments = (await cRes.json()) || {};
         const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
@@ -1170,19 +1270,18 @@
 
     async function castVote(hikeId, val) {
       const voter = ensureVoterName();
-      if (!voter) return;
+      if (!voter || !currentUser) return;
       if (!state.votes[hikeId]) state.votes[hikeId] = {};
       const current = state.votes[hikeId][voter];
       const removing = current === val;
-      // Optimistic update
       if (removing) delete state.votes[hikeId][voter];
       else state.votes[hikeId][voter] = val;
       updateAll();
       if (activeDialogHike && activeDialogHike.id === hikeId) renderDialogVoteAndComments(activeDialogHike);
 
-      if (!DB_URL) return;
-      const url = `${DB_URL}/votes/${encodeURIComponent(hikeId)}/${encodeURIComponent(voter)}.json`;
       try {
+        const aq = await getAuthQuery();
+        const url = `${DB_URL}/votes/${encodeURIComponent(hikeId)}/${encodeURIComponent(voter)}.json${aq}`;
         const res = await fetch(url, {
           method: removing ? 'DELETE' : 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -1199,12 +1298,13 @@
 
     async function addComment(hikeId, text) {
       const voter = ensureVoterName();
-      if (!voter) return;
+      if (!voter || !currentUser) return;
       const clean = text.trim().slice(0, 400);
-      if (!clean || !DB_URL) return;
+      if (!clean) return;
       const payload = { author: voter, text: clean, ts: Date.now() };
       try {
-        const res = await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}.json`, {
+        const aq = await getAuthQuery();
+        const res = await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}.json${aq}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -1221,12 +1321,13 @@
     }
 
     async function deleteComment(hikeId, cid) {
-      if (!DB_URL) return;
+      if (!currentUser) return;
       if (state.comments[hikeId]) delete state.comments[hikeId][cid];
       updateAll();
       if (activeDialogHike && activeDialogHike.id === hikeId) renderDialogVoteAndComments(activeDialogHike);
       try {
-        await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}/${encodeURIComponent(cid)}.json`, { method: 'DELETE' });
+        const aq = await getAuthQuery();
+        await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}/${encodeURIComponent(cid)}.json${aq}`, { method: 'DELETE' });
       } catch (e) {
         syncFromFirebase();
       }
@@ -1278,8 +1379,6 @@
     let mainMap = null, mainLayerGroup = null;
     let dlgMap = null, dlgLayerGroup = null;
     let activeDialogHike = null;
-
-    document.getElementById('umap-link').href = DATA.umapPublicUrl;
 
     function renderKPIs() {
       const total = DATA.hikes.length;
@@ -1788,20 +1887,15 @@
       }
     });
 
-    const voterInput = document.getElementById('voter-name-input');
-    voterInput.value = state.voterName;
-    voterInput.addEventListener('input', (e) => {
-      state.voterName = e.target.value;
-      localStorage.setItem('patagonia_voter_name', state.voterName);
-    });
-    voterInput.addEventListener('change', () => updateAll());
-
     document.getElementById('btn-sort-votes').addEventListener('click', (e) => {
       state.sortByVotes = !state.sortByVotes;
       e.currentTarget.setAttribute('aria-pressed', String(state.sortByVotes));
       updateAll();
     });
     document.getElementById('btn-refresh-sync').addEventListener('click', () => syncFromFirebase());
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await signOut(auth);
+    });
 
     document.getElementById('dlg-comment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1834,18 +1928,94 @@
       if (activeDialogHike) downloadGpx(activeDialogHike);
     });
 
-    // On mobile (< 768px), collapse top panels initially so hike cards are immediately visible
-    if (window.matchMedia('(max-width: 767px)').matches) {
-      document.getElementById('accom-panel').open = false;
-      document.getElementById('filters-panel').open = false;
+    // Firebase Auth Lifecycle
+    const authGate = document.getElementById('auth-gate');
+    const appShell = document.getElementById('app-shell');
+    const authStatus = document.getElementById('auth-status');
+    const authError = document.getElementById('auth-error');
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove('hidden');
+      authStatus.textContent = '';
     }
 
-    renderKPIs();
-    renderAccommodations();
-    renderFilterPills();
-    updateAll();
-    syncFromFirebase();
-    setInterval(() => { if (!document.hidden) syncFromFirebase(); }, 15000);
+    document.getElementById('btn-google-login').addEventListener('click', async () => {
+      authError.classList.add('hidden');
+      authStatus.textContent = 'Apertura login Google...';
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, provider);
+        } else if (err.code !== 'auth/popup-closed-by-user') {
+          showAuthError(`Errore di accesso: ${err.message}`);
+        } else {
+          authStatus.textContent = 'Accesso annullato.';
+        }
+      }
+    });
+
+    getRedirectResult(auth).catch((err) => {
+      if (err) showAuthError(`Errore di accesso: ${err.message}`);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        DATA = null;
+        if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+        appShell.classList.add('hidden');
+        authGate.classList.remove('hidden');
+        authStatus.textContent = 'Effettua l\'accesso con il tuo account Google.';
+        return;
+      }
+
+      currentUser = user;
+      authStatus.textContent = `Verifica autorizzazione per ${user.email}...`;
+      authError.classList.add('hidden');
+
+      try {
+        const aq = await getAuthQuery();
+        const res = await fetch(`${DB_URL}/appData.json${aq}`, { cache: 'no-store' });
+        if (res.status === 401 || res.status === 403) {
+          const deniedEmail = user.email;
+          await signOut(auth);
+          showAuthError(`⛔ Accesso negato per ${deniedEmail}: questo account Google non è tra i 4 autorizzati.`);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        DATA = await res.json();
+
+        const firstName = (user.displayName || user.email.split('@')[0]).split(' ')[0];
+        state.voterName = voterKeyFromName(firstName);
+        document.getElementById('user-chip').innerHTML = `
+          ${user.photoURL ? `<img src="${escHtml(user.photoURL)}" alt="" referrerpolicy="no-referrer" />` : '👤'}
+          <span>${escHtml(firstName)}</span>
+        `;
+        document.getElementById('umap-link').href = DATA.umapPublicUrl;
+
+        authGate.classList.add('hidden');
+        appShell.classList.remove('hidden');
+
+        if (!appBooted) {
+          appBooted = true;
+          if (window.matchMedia('(max-width: 767px)').matches) {
+            document.getElementById('accom-panel').open = false;
+            document.getElementById('filters-panel').open = false;
+          }
+        }
+        renderKPIs();
+        renderAccommodations();
+        renderFilterPills();
+        updateAll();
+        await syncFromFirebase();
+        if (syncTimer) clearInterval(syncTimer);
+        syncTimer = setInterval(() => { if (!document.hidden) syncFromFirebase(); }, 15000);
+      } catch (err) {
+        showAuthError(`Errore nel caricamento dati: ${err.message}`);
+      }
+    });
   </script>
 </body>
 </html>
