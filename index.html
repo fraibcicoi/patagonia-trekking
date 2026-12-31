@@ -125,13 +125,35 @@
     }
     .kpi {
       background: rgba(255,255,255,.12);
-      border: 1px solid rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.22);
       border-radius: 12px;
       padding: .7rem .85rem;
       backdrop-filter: blur(6px);
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      width: 100%;
+      display: block;
+      cursor: pointer;
+      transition: transform .14s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .kpi:hover {
+      background: rgba(255,255,255,.22);
+      border-color: rgba(255,255,255,.45);
+      transform: translateY(-2px);
+    }
+    .kpi:active { transform: scale(.98); }
+    .kpi:focus-visible {
+      outline: 3px solid #26c6da;
+      outline-offset: 2px;
+    }
+    .kpi[aria-pressed="true"] {
+      background: rgba(38, 198, 218, .28);
+      border-color: #26c6da;
+      box-shadow: 0 0 0 2px rgba(38, 198, 218, .42);
     }
     .kpi-val { font-size: clamp(1.2rem, 1rem + 1vw, 1.45rem); font-weight: 800; line-height: 1.15; }
-    .kpi-lbl { font-size: .76rem; opacity: .9; margin-top: .15rem; }
+    .kpi-lbl { font-size: .76rem; opacity: .92; margin-top: .15rem; }
 
     main {
       padding-block: 1rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -1555,12 +1577,33 @@
       const tourBoatCount = DATA.hikes.filter(h => h.accessType !== 'autonoma').length;
       const topCount = DATA.hikes.filter(h => h.kidRating === 'top').length;
       const goodCount = DATA.hikes.filter(h => h.kidRating === 'top' || h.kidRating === 'buona').length;
+      const isCatalogView = state.view !== 'plan';
+      const isAll = isCatalogView && state.phase === 'all' && state.access === 'all' && state.kid === 'all' && state.maxElev >= 1500 && state.maxDist >= 30 && !state.query.trim();
+      const isAuto = isCatalogView && state.access === 'autonoma' && state.kid === 'all';
+      const isBarcaTour = isCatalogView && state.access === 'barca_tour' && state.kid === 'all';
+      const isTop = isCatalogView && state.kid === 'top' && state.access === 'all';
+      const isIdonee = isCatalogView && state.kid === 'idonee' && state.access === 'all';
       document.getElementById('kpi-grid').innerHTML = `
-        <div class="kpi"><div class="kpi-val">${total}</div><div class="kpi-lbl">Escursioni totali con foto e GPX</div></div>
-        <div class="kpi"><div class="kpi-val">${autoCount} 🚗</div><div class="kpi-lbl">Autonome con auto a noleggio</div></div>
-        <div class="kpi"><div class="kpi-val">${tourBoatCount} ⛴️/🚌</div><div class="kpi-lbl">Richiedono barca o tour guidato</div></div>
-        <div class="kpi"><div class="kpi-val">${topCount} 🟢</div><div class="kpi-lbl">TOP perfette per bimba 5 anni</div></div>
-        <div class="kpi"><div class="kpi-val">${goodCount}</div><div class="kpi-lbl">Idonee (TOP + Buone allenata)</div></div>
+        <button type="button" class="kpi" data-kpi-filter="all" aria-pressed="${isAll}" title="Mostra tutte le escursioni">
+          <div class="kpi-val">${total}</div>
+          <div class="kpi-lbl">Escursioni totali con foto e GPX</div>
+        </button>
+        <button type="button" class="kpi" data-kpi-filter="autonoma" aria-pressed="${isAuto}" title="Filtra le escursioni autonome con auto a noleggio">
+          <div class="kpi-val">${autoCount} 🚗</div>
+          <div class="kpi-lbl">Autonome con auto a noleggio</div>
+        </button>
+        <button type="button" class="kpi" data-kpi-filter="barca_tour" aria-pressed="${isBarcaTour}" title="Filtra le escursioni con barca o tour guidato">
+          <div class="kpi-val">${tourBoatCount} ⛴️/🚌</div>
+          <div class="kpi-lbl">Richiedono barca o tour guidato</div>
+        </button>
+        <button type="button" class="kpi" data-kpi-filter="top" aria-pressed="${isTop}" title="Filtra le escursioni TOP perfette per bimba 5 anni">
+          <div class="kpi-val">${topCount} 🟢</div>
+          <div class="kpi-lbl">TOP perfette per bimba 5 anni</div>
+        </button>
+        <button type="button" class="kpi" data-kpi-filter="idonee" aria-pressed="${isIdonee}" title="Filtra tutte le escursioni idonee (TOP + Buone)">
+          <div class="kpi-val">${goodCount}</div>
+          <div class="kpi-lbl">Idonee (TOP + Buone allenata)</div>
+        </button>
       `;
     }
 
@@ -1594,18 +1637,20 @@
       const accesses = [
         ['all', 'Tutte'],
         ['autonoma', '🚗 Autonoma in auto'],
+        ['barca_tour', '⛴️/🚌 Barca o Tour'],
         ['barca', '⛴️ Richiede barca / catamarano'],
         ['tour', '🚌 Tour / Guida obbligatoria'],
       ];
       document.getElementById('access-pills').innerHTML =
         `<span class="filter-group-lbl">Auto / Tour:</span>` +
         accesses.map(([k, l]) =>
-          `<button type="button" class="pill-btn ${k !== 'all' ? 'acc-' + k : ''}" data-access="${k}" aria-pressed="${state.access === k}">${l}</button>`
+          `<button type="button" class="pill-btn ${k !== 'all' && k !== 'barca_tour' ? 'acc-' + k : ''}" data-access="${k}" aria-pressed="${state.access === k}">${l}</button>`
         ).join('');
 
       const kids = [
         ['all', 'Tutte'],
         ['top', '🟢 TOP 5 anni'],
+        ['idonee', '🟢+🟡 Idonee (TOP + Buone)'],
         ['buona', '🟡 Buona (allenata)'],
         ['impegnativa', '🟠 Impegnativa / Parziale'],
         ['no', '🔴 Solo adulti / Vietata'],
@@ -1613,7 +1658,7 @@
       document.getElementById('kid-pills').innerHTML =
         `<span class="filter-group-lbl">Bimba 5 anni:</span>` +
         kids.map(([k, l]) =>
-          `<button type="button" class="pill-btn ${k !== 'all' ? 'kid-' + k : ''}" data-kid="${k}" aria-pressed="${state.kid === k}">${l}</button>`
+          `<button type="button" class="pill-btn ${k !== 'all' && k !== 'idonee' ? 'kid-' + k : ''}" data-kid="${k}" aria-pressed="${state.kid === k}">${l}</button>`
         ).join('');
     }
 
@@ -1621,8 +1666,12 @@
       const q = state.query.trim().toLowerCase();
       const res = DATA.hikes.filter(h => {
         if (state.phase !== 'all' && h.phaseKey !== state.phase) return false;
-        if (state.access !== 'all' && h.accessType !== state.access) return false;
-        if (state.kid !== 'all' && h.kidRating !== state.kid) return false;
+        if (state.access === 'barca_tour') {
+          if (h.accessType === 'autonoma') return false;
+        } else if (state.access !== 'all' && h.accessType !== state.access) return false;
+        if (state.kid === 'idonee') {
+          if (h.kidRating !== 'top' && h.kidRating !== 'buona') return false;
+        } else if (state.kid !== 'all' && h.kidRating !== state.kid) return false;
         if (h.elevM > state.maxElev) return false;
         if (h.distKm > state.maxDist) return false;
         if (q) {
@@ -2079,6 +2128,7 @@
       ].filter(Boolean).length;
       const fb = document.getElementById('active-filters-badge');
       if (fb) fb.textContent = activeCount ? `${activeCount} attivi • ${filtered.length} gite` : `Tutti • ${filtered.length} gite`;
+      renderKPIs();
       renderCards(filtered);
       renderTable(filtered);
       renderSideBySide();
@@ -2143,6 +2193,43 @@
     }
 
     // Event bindings
+    document.getElementById('kpi-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-kpi-filter]');
+      if (!btn || !DATA) return;
+      const mode = btn.dataset.kpiFilter;
+      if (mode === 'all') {
+        state.phase = 'all';
+        state.access = 'all';
+        state.kid = 'all';
+        state.maxElev = 1500;
+        state.maxDist = 30;
+        state.query = '';
+        document.getElementById('search-input').value = '';
+        document.getElementById('elev-range').value = '1500';
+        document.getElementById('elev-val').textContent = '1500 m';
+        document.getElementById('dist-range').value = '30';
+        document.getElementById('dist-val').textContent = '30 km';
+      } else if (mode === 'autonoma') {
+        state.access = (state.access === 'autonoma' && state.kid === 'all' && state.view !== 'plan') ? 'all' : 'autonoma';
+        state.kid = 'all';
+      } else if (mode === 'barca_tour') {
+        state.access = (state.access === 'barca_tour' && state.kid === 'all' && state.view !== 'plan') ? 'all' : 'barca_tour';
+        state.kid = 'all';
+      } else if (mode === 'top') {
+        state.kid = (state.kid === 'top' && state.access === 'all' && state.view !== 'plan') ? 'all' : 'top';
+        state.access = 'all';
+      } else if (mode === 'idonee') {
+        state.kid = (state.kid === 'idonee' && state.access === 'all' && state.view !== 'plan') ? 'all' : 'idonee';
+        state.access = 'all';
+      }
+      if (state.view === 'plan' || state.view === 'compare') {
+        switchView('cards');
+      }
+      renderFilterPills();
+      updateAll();
+      document.querySelector('.view-bar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     document.getElementById('phase-pills').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-phase]');
       if (!btn) return;
@@ -2172,6 +2259,7 @@
       });
       // Hide catalog filters when in Planning view so the 15-day itinerary takes center stage
       document.getElementById('filters-panel').classList.toggle('hidden', v === 'plan');
+      if (DATA) renderKPIs();
       if (v === 'map') renderMainMap(getFiltered());
     }
 
