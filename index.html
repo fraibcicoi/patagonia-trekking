@@ -564,7 +564,8 @@
         --label-5: "Durata";
         --label-6: "Accesso Auto/Tour";
         --label-7: "Bimba 5 anni";
-        --label-8: "Azioni";
+        --label-8: "🏆 Voti";
+        --label-9: "Azioni";
       }
       #compare-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; }
       #compare-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; }
@@ -573,6 +574,7 @@
       #compare-table td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; }
       #compare-table td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; }
       #compare-table td:nth-child(8)::before { content: var(--label-8) ": "; font-weight: 700; }
+      #compare-table td:nth-child(9)::before { content: var(--label-9) ": "; font-weight: 700; }
     }
 
     /* Map view */
@@ -712,6 +714,144 @@
     .dlg-meta-box strong { display: block; font-size: .93rem; }
     .dlg-links { display: flex; flex-wrap: wrap; gap: .5rem; }
 
+    /* Voter bar, voting controls & comments */
+    .voter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+    }
+    .voter-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      flex: 1 1 260px;
+    }
+    .voter-left label { font-weight: 700; font-size: .88rem; color: var(--primary-dark); }
+    .voter-left input {
+      padding: .42rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: .88rem;
+      min-width: 170px;
+      flex: 1 1 170px;
+      max-width: 240px;
+    }
+    .sync-status { font-size: .78rem; color: var(--muted); font-weight: 600; }
+    .vote-strip {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      background: #f6f9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .55rem .65rem;
+    }
+    .vote-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .35rem;
+    }
+    .vote-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: .35rem .4rem;
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .25rem;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .vote-btn:hover { background: var(--surface-alt); }
+    .vote-btn[aria-pressed="true"].v-2 { background: #ffebe6; border-color: #e64a19; color: #bf360c; }
+    .vote-btn[aria-pressed="true"].v-1 { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+    .vote-btn[aria-pressed="true"].v-0 { background: #eceff1; border-color: #607d8b; color: #37474f; }
+    .vote-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .35rem;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+    .voter-chips { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .voter-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .1rem .45rem;
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .score-pill {
+      font-weight: 800;
+      color: #b25000;
+      background: #fff3e0;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      font-size: .76rem;
+    }
+    .comments-section {
+      border-top: 1px solid var(--border);
+      padding-top: .85rem;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      max-height: 240px;
+      overflow: auto;
+    }
+    .comment-item {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: .55rem .75rem;
+      font-size: .84rem;
+    }
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .2rem;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+    .comment-head strong { color: var(--text); font-size: .82rem; }
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+    }
+    .comment-form textarea {
+      width: 100%;
+      padding: .55rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: .86rem;
+      resize: vertical;
+      min-height: 64px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -772,6 +912,19 @@
       </div>
     </details>
 
+    <!-- Voter Identity & Live Sync Bar -->
+    <section class="voter-bar" aria-label="Identità votante e sincronizzazione">
+      <div class="voter-left">
+        <label for="voter-name-input">👤 Chi sei (per votare e commentare):</label>
+        <input type="text" id="voter-name-input" maxlength="24" placeholder="Es. Fabio, Sonia, Giorgio..." autocomplete="given-name" />
+        <button type="button" id="btn-sort-votes" class="pill-btn" aria-pressed="false">🏆 Ordina per classifica voti</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:.5rem;">
+        <span id="sync-status" class="sync-status">⏳ Connessione voti live...</span>
+        <button type="button" id="btn-refresh-sync" class="btn btn-outline btn-sm" aria-label="Aggiorna voti e commenti">🔄</button>
+      </div>
+    </section>
+
     <!-- View Switcher -->
     <div class="view-bar">
       <div class="tabs" role="tablist" aria-label="Modalità di visualizzazione">
@@ -829,6 +982,11 @@
                   Bimba 5 anni <span class="sort-icon" aria-hidden="true"></span>
                 </button>
               </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  🏆 Voti <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
               <th scope="col">Azioni</th>
             </tr>
           </thead>
@@ -878,6 +1036,17 @@
         <strong>ℹ️ Note logistiche & regole:</strong>
         <p id="dlg-notes" style="margin:.25rem 0 0;"></p>
       </div>
+      <div id="dlg-vote-strip" class="vote-strip"></div>
+      <div class="comments-section">
+        <strong id="dlg-comments-title">💬 Commenti del gruppo (0)</strong>
+        <div id="dlg-comments-list" class="comments-list"></div>
+        <form id="dlg-comment-form" class="comment-form">
+          <textarea id="dlg-comment-input" maxlength="400" placeholder="Aggiungi un commento o un'idea su questa gita (max 400 caratteri)..."></textarea>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary btn-sm">💬 Invia commento</button>
+          </div>
+        </form>
+      </div>
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; padding-top:.5rem; border-top:1px solid var(--border);">
         <div class="dlg-links" id="dlg-links"></div>
         <button type="button" id="dlg-download-gpx" class="btn btn-primary btn-sm">⬇️ Scarica GPX</button>
@@ -903,8 +1072,178 @@
       maxDist: 30,
       query: '',
       view: 'cards',
+      sortByVotes: false,
+      voterName: localStorage.getItem('patagonia_voter_name') || '',
+      votes: {},    // { hikeId: { voterKey: 0|1|2 } }
+      comments: {}, // { hikeId: { commentId: { author, text, ts } } }
       compareIds: new Set(['06_laguna_capri', '10_laguna_torre_mirador_maestri', '18_mirador_cuernos_salto_grande', '27_laguna_esmeralda']),
     };
+
+    const DB_URL = DATA.firebaseDbUrl || '';
+    const VOTE_EMOJI = { 2: '🔥', 1: '👍', 0: '⏭️' };
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function voterKeyFromName(name) {
+      return name.trim().replace(/[.#$\[\]\/]/g, '').slice(0, 24);
+    }
+
+    function ensureVoterName() {
+      let n = voterKeyFromName(state.voterName);
+      if (!n) {
+        const input = document.getElementById('voter-name-input');
+        const entered = prompt('Inserisci il tuo nome (es. Fabio, Sonia, Giorgio) per salvare voti e commenti:');
+        if (!entered || !voterKeyFromName(entered)) return null;
+        n = voterKeyFromName(entered);
+        state.voterName = n;
+        localStorage.setItem('patagonia_voter_name', n);
+        if (input) input.value = n;
+      }
+      return n;
+    }
+
+    function getHikeStats(hikeId) {
+      const hv = state.votes[hikeId] || {};
+      const entries = Object.entries(hv).filter(([, v]) => v === 0 || v === 1 || v === 2);
+      const score = entries.reduce((acc, [, v]) => acc + v, 0);
+      const hc = state.comments[hikeId] || {};
+      const commentList = Object.entries(hc)
+        .map(([cid, obj]) => ({ id: cid, ...obj }))
+        .filter(c => c && c.text)
+        .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      return { score, count: entries.length, entries, commentList };
+    }
+
+    async function syncFromFirebase() {
+      if (!DB_URL) return;
+      const statusEl = document.getElementById('sync-status');
+      try {
+        const [vRes, cRes] = await Promise.all([
+          fetch(`${DB_URL}/votes.json`, { cache: 'no-store' }),
+          fetch(`${DB_URL}/comments.json`, { cache: 'no-store' }),
+        ]);
+        if (!vRes.ok || !cRes.ok) throw new Error('HTTP error');
+        state.votes = (await vRes.json()) || {};
+        state.comments = (await cRes.json()) || {};
+        const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        if (statusEl) statusEl.textContent = `🟢 Live sincronizzato (${now})`;
+        updateAll();
+        if (activeDialogHike && document.getElementById('detail-dialog').open) {
+          renderDialogVoteAndComments(activeDialogHike);
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '🟠 Offline / errore sync';
+      }
+    }
+
+    async function castVote(hikeId, val) {
+      const voter = ensureVoterName();
+      if (!voter) return;
+      if (!state.votes[hikeId]) state.votes[hikeId] = {};
+      const current = state.votes[hikeId][voter];
+      const removing = current === val;
+      // Optimistic update
+      if (removing) delete state.votes[hikeId][voter];
+      else state.votes[hikeId][voter] = val;
+      updateAll();
+      if (activeDialogHike && activeDialogHike.id === hikeId) renderDialogVoteAndComments(activeDialogHike);
+
+      if (!DB_URL) return;
+      const url = `${DB_URL}/votes/${encodeURIComponent(hikeId)}/${encodeURIComponent(voter)}.json`;
+      try {
+        const res = await fetch(url, {
+          method: removing ? 'DELETE' : 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: removing ? undefined : JSON.stringify(val),
+        });
+        if (!res.ok) throw new Error('Save failed');
+        const statusEl = document.getElementById('sync-status');
+        if (statusEl) statusEl.textContent = `🟢 Voto salvato (${voter})`;
+      } catch (e) {
+        alert('Errore nel salvataggio del voto su Firebase. Riprova!');
+        syncFromFirebase();
+      }
+    }
+
+    async function addComment(hikeId, text) {
+      const voter = ensureVoterName();
+      if (!voter) return;
+      const clean = text.trim().slice(0, 400);
+      if (!clean || !DB_URL) return;
+      const payload = { author: voter, text: clean, ts: Date.now() };
+      try {
+        const res = await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Comment save failed');
+        const { name: cid } = await res.json();
+        if (!state.comments[hikeId]) state.comments[hikeId] = {};
+        state.comments[hikeId][cid] = payload;
+        updateAll();
+        if (activeDialogHike && activeDialogHike.id === hikeId) renderDialogVoteAndComments(activeDialogHike);
+      } catch (e) {
+        alert('Errore nell\'invio del commento. Riprova!');
+      }
+    }
+
+    async function deleteComment(hikeId, cid) {
+      if (!DB_URL) return;
+      if (state.comments[hikeId]) delete state.comments[hikeId][cid];
+      updateAll();
+      if (activeDialogHike && activeDialogHike.id === hikeId) renderDialogVoteAndComments(activeDialogHike);
+      try {
+        await fetch(`${DB_URL}/comments/${encodeURIComponent(hikeId)}/${encodeURIComponent(cid)}.json`, { method: 'DELETE' });
+      } catch (e) {
+        syncFromFirebase();
+      }
+    }
+
+    function renderVoteStripHtml(hikeId) {
+      const st = getHikeStats(hikeId);
+      const me = voterKeyFromName(state.voterName);
+      const myVote = me && state.votes[hikeId] ? state.votes[hikeId][me] : undefined;
+      const chips = st.entries.map(([who, v]) => `<span class="voter-chip">${escHtml(who)} ${VOTE_EMOJI[v]}</span>`).join('');
+      return `
+        <div class="vote-btns">
+          <button type="button" class="vote-btn v-2" data-vote-hike="${hikeId}" data-vote-val="2" aria-pressed="${myVote === 2}">🔥 Must-do</button>
+          <button type="button" class="vote-btn v-1" data-vote-hike="${hikeId}" data-vote-val="1" aria-pressed="${myVote === 1}">👍 Ci sta</button>
+          <button type="button" class="vote-btn v-0" data-vote-hike="${hikeId}" data-vote-val="0" aria-pressed="${myVote === 0}">⏭️ Passo</button>
+        </div>
+        <div class="vote-summary">
+          <span class="score-pill">🏆 ${st.score} pt (${st.count})</span>
+          <div class="voter-chips">${chips || '<span>Nessun voto</span>'}</div>
+        </div>
+      `;
+    }
+
+    function renderDialogVoteAndComments(h) {
+      document.getElementById('dlg-vote-strip').innerHTML = renderVoteStripHtml(h.id);
+      const st = getHikeStats(h.id);
+      document.getElementById('dlg-comments-title').textContent = `💬 Commenti del gruppo (${st.commentList.length})`;
+      const me = voterKeyFromName(state.voterName);
+      const listEl = document.getElementById('dlg-comments-list');
+      if (!st.commentList.length) {
+        listEl.innerHTML = `<div style="font-size:.82rem; color:var(--muted);">Ancora nessun commento per questa gita. Scrivi il primo qui sotto!</div>`;
+      } else {
+        listEl.innerHTML = st.commentList.map(c => {
+          const dt = c.ts ? new Date(c.ts).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+          const canDel = me && me === c.author;
+          return `
+            <div class="comment-item">
+              <div class="comment-head">
+                <strong>${escHtml(c.author)}</strong>
+                <span>${dt} ${canDel ? `<button type="button" class="btn btn-outline btn-sm" style="padding:.12rem .4rem; min-block-size:24px; min-inline-size:24px;" data-del-comment="${c.id}" data-del-hike="${h.id}" aria-label="Elimina commento">🗑️</button>` : ''}</span>
+              </div>
+              <div>${escHtml(c.text)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
 
     let mainMap = null, mainLayerGroup = null;
     let dlgMap = null, dlgLayerGroup = null;
@@ -982,7 +1321,7 @@
 
     function getFiltered() {
       const q = state.query.trim().toLowerCase();
-      return DATA.hikes.filter(h => {
+      const res = DATA.hikes.filter(h => {
         if (state.phase !== 'all' && h.phaseKey !== state.phase) return false;
         if (state.access !== 'all' && h.accessType !== state.access) return false;
         if (state.kid !== 'all' && h.kidRating !== state.kid) return false;
@@ -994,6 +1333,14 @@
         }
         return true;
       });
+      if (state.sortByVotes) {
+        res.sort((a, b) => {
+          const sa = getHikeStats(a.id);
+          const sb = getHikeStats(b.id);
+          return (sb.score - sa.score) || (sb.count - sa.count);
+        });
+      }
+      return res;
     }
 
     function generateGpxString(h) {
@@ -1020,7 +1367,9 @@
         el.innerHTML = `<div class="strip" style="grid-column:1/-1; text-align:center;">Nessuna gita trovata con questi filtri. Prova a modificare i criteri sopra!</div>`;
         return;
       }
-      el.innerHTML = list.map(h => `
+      el.innerHTML = list.map(h => {
+        const st = getHikeStats(h.id);
+        return `
         <article class="hike-card" data-phase="${h.phaseKey}">
           <div class="card-photo-wrap" data-detail-id="${h.id}" title="Clicca per dettagli e mappa">
             <img src="${h.imageUrl}" alt="${h.name}" loading="lazy" referrerpolicy="no-referrer" />
@@ -1042,6 +1391,7 @@
               <div class="metric"><strong>${h.durationH} h</strong><span>Durata</span></div>
               <div class="metric"><strong>${h.difficulty}</strong><span>Livello</span></div>
             </div>
+            <div class="vote-strip">${renderVoteStripHtml(h.id)}</div>
             <div class="access-box ${h.accessType}">
               <strong>Auto / Accesso:</strong> ${h.accessNote}
             </div>
@@ -1054,19 +1404,22 @@
                 <input type="checkbox" data-compare-id="${h.id}" ${state.compareIds.has(h.id) ? 'checked' : ''} />
                 Confronta
               </label>
-              <div style="display:flex; gap:.4rem;">
+              <div style="display:flex; gap:.35rem; flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" data-gpx-id="${h.id}">⬇️ GPX</button>
-                <button type="button" class="btn btn-primary btn-sm" data-detail-id="${h.id}">Dettagli & Mappa</button>
+                <button type="button" class="btn btn-primary btn-sm" data-detail-id="${h.id}">Dettagli & 💬 ${st.commentList.length}</button>
               </div>
             </div>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderTable(list) {
       const tbody = document.getElementById('compare-tbody');
-      tbody.innerHTML = list.map(h => `
+      tbody.innerHTML = list.map(h => {
+        const st = getHikeStats(h.id);
+        return `
         <tr data-id="${h.id}">
           <th scope="row">
             <div class="tbl-name-cell">
@@ -1080,12 +1433,14 @@
           <td data-value="${h.durationH}">${h.durationH} h</td>
           <td data-value="${ACCESS_RANK[h.accessType]}"><span class="badge badge-${h.accessType}">${h.accessLabel}</span></td>
           <td data-value="${KID_RANK[h.kidRating]}"><span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span></td>
+          <td data-value="${st.score}"><span class="score-pill">🏆 ${st.score} pt</span> <span style="font-size:.75rem;color:var(--muted);">(${st.count} • 💬${st.commentList.length})</span></td>
           <td>
             <button type="button" class="btn btn-outline btn-sm" data-detail-id="${h.id}">Dettagli</button>
             <button type="button" class="btn btn-outline btn-sm" data-gpx-id="${h.id}">GPX</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
       for (const th of document.querySelectorAll('#compare-table thead th')) th.removeAttribute('aria-sort');
     }
 
@@ -1209,6 +1564,7 @@
       document.getElementById('dlg-links').innerHTML = h.links.map(l =>
         `<a class="portal-pill" href="${l.url}" target="_blank" rel="noopener">🔗 ${l.label} ↗</a>`
       ).join('');
+      renderDialogVoteAndComments(h);
 
       const dialog = document.getElementById('detail-dialog');
       dialog.showModal();
@@ -1362,6 +1718,16 @@
     });
 
     document.body.addEventListener('click', (e) => {
+      const vBtn = e.target.closest('[data-vote-hike]');
+      if (vBtn) {
+        castVote(vBtn.dataset.voteHike, Number(vBtn.dataset.voteVal));
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-comment]');
+      if (delBtn) {
+        deleteComment(delBtn.dataset.delHike, delBtn.dataset.delComment);
+        return;
+      }
       const dBtn = e.target.closest('[data-detail-id]');
       if (dBtn) { openDetailById(dBtn.dataset.detailId); return; }
       const gBtn = e.target.closest('[data-gpx-id]');
@@ -1375,6 +1741,30 @@
         state.compareIds.delete(rmBtn.dataset.removeCompare);
         updateAll();
       }
+    });
+
+    const voterInput = document.getElementById('voter-name-input');
+    voterInput.value = state.voterName;
+    voterInput.addEventListener('input', (e) => {
+      state.voterName = e.target.value;
+      localStorage.setItem('patagonia_voter_name', state.voterName);
+    });
+    voterInput.addEventListener('change', () => updateAll());
+
+    document.getElementById('btn-sort-votes').addEventListener('click', (e) => {
+      state.sortByVotes = !state.sortByVotes;
+      e.currentTarget.setAttribute('aria-pressed', String(state.sortByVotes));
+      updateAll();
+    });
+    document.getElementById('btn-refresh-sync').addEventListener('click', () => syncFromFirebase());
+
+    document.getElementById('dlg-comment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('dlg-comment-input');
+      if (!activeDialogHike || !input.value.trim()) return;
+      const txt = input.value;
+      input.value = '';
+      await addComment(activeDialogHike.id, txt);
     });
 
     document.body.addEventListener('change', (e) => {
@@ -1409,6 +1799,8 @@
     renderAccommodations();
     renderFilterPills();
     updateAll();
+    syncFromFirebase();
+    setInterval(() => { if (!document.hidden) syncFromFirebase(); }, 15000);
   </script>
 </body>
 </html>
