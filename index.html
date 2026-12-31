@@ -1082,12 +1082,13 @@
     <div class="container">
       <div class="hero-top">
         <div>
-          <h1>Patagonia & Terra del Fuoco – Guida & Comparatore Trekking</h1>
-          <p><strong>58 escursioni & attività must-do</strong> sotto i 1.500 m D+ con foto reali dei luoghi, stima meteo per periodo e quota, valutazione per <strong>bambina di 5 anni allenata</strong>, autonomia in <strong>auto a noleggio vs barca/tour</strong>, voti live e commenti.</p>
+          <h1>Patagonia & Terra del Fuoco – Pianificatore di Viaggio</h1>
+          <p><strong>Planning collaborativo giorno per giorno (24 Gen – 7 Feb)</strong> con <strong>58 escursioni & must-do</strong>, tempi di guida reali dall'alloggio, stima meteo in quota, valutazione bimba 5 anni, voti live e commenti.</p>
         </div>
         <div class="hero-actions">
-          <a id="umap-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">🗺️ Apri Mappa uMap</a>
-          <button type="button" id="btn-auto-top" class="btn btn-ghost">🚗 + 🟢 Autonome & TOP 5 anni</button>
+          <button type="button" id="btn-go-plan" class="btn btn-primary">🗓️ Planning Giorno per Giorno</button>
+          <a id="umap-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener">🗺️ Mappa uMap</a>
+          <button type="button" id="btn-auto-top" class="btn btn-ghost">🚗 + 🟢 Autonome & TOP 5a</button>
         </div>
       </div>
 
@@ -1150,8 +1151,8 @@
     <!-- View Switcher -->
     <div class="view-bar">
       <div class="tabs" role="tablist" aria-label="Modalità di visualizzazione">
-        <button type="button" class="tab-btn" role="tab" data-view="cards" aria-selected="true">📋 Schede</button>
-        <button type="button" class="tab-btn" role="tab" data-view="plan" aria-selected="false">🗓️ Planning</button>
+        <button type="button" class="tab-btn" role="tab" data-view="plan" aria-selected="true">🗓️ Planning</button>
+        <button type="button" class="tab-btn" role="tab" data-view="cards" aria-selected="false">📋 58 Gite</button>
         <button type="button" class="tab-btn" role="tab" data-view="table" aria-selected="false">📊 Tabella</button>
         <button type="button" class="tab-btn" role="tab" data-view="map" aria-selected="false">🗺️ Mappa</button>
         <button type="button" class="tab-btn" role="tab" data-view="compare" aria-selected="false">⚖️ (<span id="compare-count">0</span>)</button>
@@ -1159,11 +1160,11 @@
       <div class="count-badge" id="result-count"></div>
     </div>
 
-    <!-- View 0: Collaborative Day-by-Day Planner -->
-    <section id="view-plan" class="hidden" aria-label="Pianificatore viaggio giorno per giorno"></section>
+    <!-- View 0: Collaborative Day-by-Day Planner (Default primary view) -->
+    <section id="view-plan" aria-label="Pianificatore viaggio giorno per giorno"></section>
 
     <!-- View 1: Cards -->
-    <section id="view-cards" class="cards-grid" aria-label="Elenco schede escursioni"></section>
+    <section id="view-cards" class="cards-grid hidden" aria-label="Elenco schede escursioni"></section>
 
     <!-- View 2: Sortable Responsive Table -->
     <section id="view-table" class="hidden" aria-label="Tabella comparativa">
@@ -1334,7 +1335,8 @@
       maxElev: 1500,
       maxDist: 30,
       query: '',
-      view: 'cards',
+      view: 'plan',
+      planPhaseFilter: 'all',
       sortByVotes: false,
       voterName: '',
       votes: {},
@@ -1680,6 +1682,10 @@
               <span class="badge badge-${h.accessType}">${h.accessLabel}</span>
               <span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span>
               ${h.driveFromBase ? `<span class="drive-pill">${h.driveFromBase.label}</span>` : ''}
+              ${(() => {
+                const days = getActivePlan().filter(d => (d.hikeIds || []).includes(h.id)).map(d => d.dateLbl);
+                return days.length ? `<span class="badge badge-top">🗓️ ${days.join(', ')}</span>` : '';
+              })()}
             </div>
             <h3>${h.name}</h3>
             <div class="metrics">
@@ -1949,11 +1955,19 @@
         </div>
       `).join('');
 
+      const phaseFilterBar = `
+        <div class="filter-row" style="margin-bottom:.85rem;">
+          <span class="filter-group-lbl">Filtra tappa:</span>
+          <button type="button" class="pill-btn" data-plan-phase="all" aria-pressed="${state.planPhaseFilter === 'all'}">Tutte (15 gg)</button>
+          ${ov.phases.map(p => `<button type="button" class="pill-btn" data-plan-phase="${p.key}" aria-pressed="${state.planPhaseFilter === p.key}">${p.name} (${p.nights}n)</button>`).join('')}
+        </div>
+      `;
+
       const summaryBar = `
-        <div class="strip" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem;">
+        <div class="strip" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; border-left:5px solid var(--primary);">
           <div>
             <h2 style="margin:0 0 .25rem;">🗓️ Planning Collaborativo (24 Gen – 7 Feb • 15 giorni / 14 notti)</h2>
-            <div style="font-size:.85rem; color:var(--muted);">
+            <div style="font-size:.86rem; color:var(--muted);">
               🚗 <strong>Trasferimenti tra tappe:</strong> ~${Math.round(totalTransferKm)} km (~${fmtMins(totalTransferMin)}) &nbsp;•&nbsp;
               🚙 <strong>Auto A/R per gite pianificate:</strong> ~${Math.round(totalDailyDriveKm)} km (~${fmtMins(totalDailyDriveMin)}) &nbsp;•&nbsp;
               🥾 <strong>Attività pianificate:</strong> ~${totalHikeHours.toFixed(1)} ore
@@ -1962,9 +1976,11 @@
           <button type="button" id="btn-reset-plan" class="btn btn-outline btn-sm">🔄 Ripristina proposta consigliata</button>
         </div>
         <div class="plan-summary-grid">${phaseCards}</div>
+        ${phaseFilterBar}
       `;
 
       const daysHtml = plan.map((d, dIdx) => {
+        if (state.planPhaseFilter !== 'all' && d.phaseKey !== state.planPhaseFilter) return '';
         const ids = d.hikeIds || [];
         let dayHikeH = 0;
         let maxDriveKm = 0, maxDriveMin = 0;
@@ -2148,6 +2164,22 @@
       renderFilterPills();
       updateAll();
     });
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+      ['cards', 'plan', 'table', 'map', 'compare'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== v);
+      });
+      // Hide catalog filters when in Planning view so the 15-day itinerary takes center stage
+      document.getElementById('filters-panel').classList.toggle('hidden', v === 'plan');
+      if (v === 'map') renderMainMap(getFiltered());
+    }
+
+    document.getElementById('btn-go-plan').addEventListener('click', () => {
+      switchView('plan');
+      document.getElementById('view-plan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
     document.getElementById('btn-auto-top').addEventListener('click', () => {
       if (state.access === 'autonoma' && state.kid === 'top') {
         state.access = 'all';
@@ -2157,6 +2189,7 @@
         state.kid = 'top';
       }
       renderFilterPills();
+      switchView('cards');
       updateAll();
     });
     document.getElementById('search-input').addEventListener('input', (e) => { state.query = e.target.value; updateAll(); });
@@ -2172,14 +2205,7 @@
     });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.view = btn.dataset.view;
-        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-        ['cards', 'plan', 'table', 'map', 'compare'].forEach(v => {
-          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== state.view);
-        });
-        if (state.view === 'map') renderMainMap(getFiltered());
-      });
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
 
     document.body.addEventListener('click', (e) => {
@@ -2249,6 +2275,12 @@
           next[dIdx].notes = ta.value.trim();
           savePlanToFirebase(next);
         }
+        return;
+      }
+      const ppBtn = e.target.closest('[data-plan-phase]');
+      if (ppBtn) {
+        state.planPhaseFilter = ppBtn.dataset.planPhase;
+        renderPlanner();
         return;
       }
       if (e.target.closest('#btn-reset-plan')) {
@@ -2379,6 +2411,7 @@
         renderKPIs();
         renderAccommodations();
         renderFilterPills();
+        switchView(state.view);
         updateAll();
         await syncFromFirebase();
         if (syncTimer) clearInterval(syncTimer);
