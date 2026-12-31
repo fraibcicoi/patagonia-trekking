@@ -428,6 +428,28 @@
     .access-box.tour { background: #fbf4fd; border-left-color: #6a1b9a; }
     .access-box.barca { background: #fff6f0; border-left-color: #d84315; }
 
+    .weather-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .35rem .65rem;
+      font-size: .78rem;
+      font-weight: 600;
+      padding: .42rem .6rem;
+      border-radius: 9px;
+      background: #eef7fb;
+      border: 1px solid #cfe6f2;
+      color: #0b3c5d;
+    }
+    .weather-box {
+      font-size: .83rem;
+      padding: .65rem .8rem;
+      border-radius: 10px;
+      background: #eef7fb;
+      border-left: 3px solid #0288d1;
+      color: var(--text);
+    }
+
     .card-desc { margin: 0; font-size: .83rem; color: var(--muted); flex-grow: 1; }
     .card-actions {
       display: flex;
@@ -562,10 +584,11 @@
         --label-3: "Distanza";
         --label-4: "Dislivello D+";
         --label-5: "Durata";
-        --label-6: "Accesso Auto/Tour";
-        --label-7: "Bimba 5 anni";
-        --label-8: "🏆 Voti";
-        --label-9: "Azioni";
+        --label-6: "Temp / Quota";
+        --label-7: "Accesso Auto/Tour";
+        --label-8: "Bimba 5 anni";
+        --label-9: "🏆 Voti";
+        --label-10: "Azioni";
       }
       #compare-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; }
       #compare-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; }
@@ -575,6 +598,7 @@
       #compare-table td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; }
       #compare-table td:nth-child(8)::before { content: var(--label-8) ": "; font-weight: 700; }
       #compare-table td:nth-child(9)::before { content: var(--label-9) ": "; font-weight: 700; }
+      #compare-table td:nth-child(10)::before { content: var(--label-10) ": "; font-weight: 700; }
     }
 
     /* Map view */
@@ -974,6 +998,11 @@
               </th>
               <th scope="col" data-type="number">
                 <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  🌡️ Temp / Quota <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
                   Accesso Auto / Tour <span class="sort-icon" aria-hidden="true"></span>
                 </button>
               </th>
@@ -1026,6 +1055,7 @@
         <div id="dialog-map"></div>
       </div>
       <div class="dlg-meta-grid" id="dlg-meta"></div>
+      <div id="dlg-weather-box" class="weather-box"></div>
       <div id="dlg-access-box" class="access-box"></div>
       <div id="dlg-kid-box" class="kid-box"></div>
       <div>
@@ -1055,7 +1085,7 @@
   </dialog>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="./data.js"></script>
+  <script src="./data.js?v=3"></script>
   <script>
     const DATA = window.PATAGONIA_DATA;
     const PHASE_COLORS = { fase1: '#1e88e5', fase2: '#2e7d32', fase3: '#ef6c00', fase4: '#c62828' };
@@ -1391,6 +1421,7 @@
               <div class="metric"><strong>${h.durationH} h</strong><span>Durata</span></div>
               <div class="metric"><strong>${h.difficulty}</strong><span>Livello</span></div>
             </div>
+            ${h.weather ? `<div class="weather-strip"><span>${h.weather.icon} <strong>${h.weather.tMinC}° / ${h.weather.tMaxC}°C</strong></span><span>⛰️ max ${h.weather.maxAltM} m</span><span>💨 ${h.weather.windLbl.split(' ')[0]}</span><span>💧 ${h.weather.rainPct}%</span></div>` : ''}
             <div class="vote-strip">${renderVoteStripHtml(h.id)}</div>
             <div class="access-box ${h.accessType}">
               <strong>Auto / Accesso:</strong> ${h.accessNote}
@@ -1431,6 +1462,7 @@
           <td data-value="${h.distKm}">${h.distKm} km</td>
           <td data-value="${h.elevM}">${h.elevM} m</td>
           <td data-value="${h.durationH}">${h.durationH} h</td>
+          <td data-value="${h.weather ? h.weather.tMaxC : 0}">${h.weather ? `${h.weather.icon} <strong>${h.weather.tMinC}–${h.weather.tMaxC}°C</strong><br><span style="font-size:.73rem;color:var(--muted);">max ${h.weather.maxAltM} m • 💧${h.weather.rainPct}%</span>` : '—'}</td>
           <td data-value="${ACCESS_RANK[h.accessType]}"><span class="badge badge-${h.accessType}">${h.accessLabel}</span></td>
           <td data-value="${KID_RANK[h.kidRating]}"><span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span></td>
           <td data-value="${st.score}"><span class="score-pill">🏆 ${st.score} pt</span> <span style="font-size:.75rem;color:var(--muted);">(${st.count} • 💬${st.commentList.length})</span></td>
@@ -1516,6 +1548,7 @@
               <div class="bar-track"><div class="bar-fill dur" style="width:${(h.durationH/maxDur*100).toFixed(0)}%"></div></div>
             </div>
             <div style="font-size:.8rem; margin-top:.65rem; display:flex; flex-direction:column; gap:.45rem;">
+              ${h.weather ? `<div class="weather-strip"><span>${h.weather.icon} <strong>${h.weather.tMinC}° / ${h.weather.tMaxC}°C</strong></span><span>⛰️ ${h.weather.minAltM}→${h.weather.maxAltM} m</span><span>💧 ${h.weather.rainPct}%</span></div>` : ''}
               <div class="access-box ${h.accessType}"><strong>Auto / Accesso:</strong> ${h.accessNote}</div>
               <div class="kid-box ${h.kidRating}"><strong>Bimba 5 anni:</strong> ${h.kidNote}</div>
             </div>
@@ -1552,6 +1585,18 @@
         <div class="dlg-meta-box"><span>Guida / Ticket</span><strong>${h.guideReq}</strong></div>
         <div class="dlg-meta-box"><span>Terreno</span><strong>${h.terrain}</strong></div>
       `;
+      const wb = document.getElementById('dlg-weather-box');
+      if (h.weather) {
+        const w = h.weather;
+        wb.innerHTML = `
+          <strong>${w.icon} Stima Meteo & Quota (${w.period} • climatologia storica Open-Meteo):</strong><br>
+          <strong>Temperatura stimata in quota:</strong> ${w.tMinC}°C / ${w.tMaxC}°C &nbsp;•&nbsp;
+          <strong>Quota:</strong> ${w.minAltM} m → ${w.maxAltM} m s.l.m.<br>
+          <strong>Cielo:</strong> ${w.sky} (prob. pioggia ~${w.rainPct}%) &nbsp;•&nbsp; <strong>Vento:</strong> ${w.windLbl}<br>
+          <strong>🎒 Abbigliamento consigliato:</strong> ${w.gear}
+        `;
+      }
+
       const ab = document.getElementById('dlg-access-box');
       ab.className = `access-box ${h.accessType}`;
       ab.innerHTML = `<strong>🚗 Autonomia in Auto a Noleggio (${h.accessLabel}):</strong> ${h.accessNote}`;
