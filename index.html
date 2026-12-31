@@ -449,6 +449,123 @@
       border-left: 3px solid #0288d1;
       color: var(--text);
     }
+    .drive-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .76rem;
+      font-weight: 700;
+      padding: .22rem .55rem;
+      border-radius: 8px;
+      background: #f0f4f8;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    /* Planner view */
+    .plan-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .plan-phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .8rem .95rem;
+      border-left: 4px solid var(--primary);
+      box-shadow: var(--shadow);
+      font-size: .84rem;
+    }
+    .plan-phase-card strong { display: block; font-size: .96rem; }
+    .plan-days { display: flex; flex-direction: column; gap: .95rem; }
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: .7rem;
+    }
+    .day-card[data-phase="fase1"] { border-left-color: var(--f1); }
+    .day-card[data-phase="fase2"] { border-left-color: var(--f2); }
+    .day-card[data-phase="fase3"] { border-left-color: var(--f3); }
+    .day-card[data-phase="fase4"] { border-left-color: var(--f4); }
+    .day-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+    }
+    .day-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .day-stats { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .78rem; font-weight: 700; }
+    .day-transfer {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      color: #6d4c00;
+      border-radius: 9px;
+      padding: .48rem .75rem;
+      font-size: .83rem;
+      font-weight: 600;
+    }
+    .day-warn {
+      background: #fdeaea;
+      color: #8e1b1b;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      font-size: .74rem;
+      font-weight: 700;
+    }
+    .day-hikes { display: flex; flex-direction: column; gap: .5rem; }
+    .day-hike-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: .5rem .7rem;
+    }
+    .day-hike-info { display: flex; align-items: center; gap: .6rem; flex: 1 1 240px; min-width: 0; }
+    .day-hike-info img { width: 52px; height: 36px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+    .day-add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+      align-items: center;
+    }
+    .day-add-row select {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: .45rem .65rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: .84rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .day-note-box {
+      display: flex;
+      gap: .45rem;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .day-note-box textarea {
+      flex: 1 1 240px;
+      min-height: 44px;
+      padding: .45rem .65rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+      font-size: .83rem;
+      resize: vertical;
+    }
 
     .card-desc { margin: 0; font-size: .83rem; color: var(--muted); flex-grow: 1; }
     .card-actions {
@@ -680,8 +797,8 @@
       .tab-btn {
         flex: 1 1 0;
         justify-content: center;
-        font-size: .72rem;
-        padding: .42rem .2rem;
+        font-size: .68rem;
+        padding: .4rem .15rem;
         text-align: center;
         white-space: nowrap;
       }
@@ -1034,12 +1151,16 @@
     <div class="view-bar">
       <div class="tabs" role="tablist" aria-label="Modalità di visualizzazione">
         <button type="button" class="tab-btn" role="tab" data-view="cards" aria-selected="true">📋 Schede</button>
-        <button type="button" class="tab-btn" role="tab" data-view="table" aria-selected="false">📊 Tabella Comparativa</button>
-        <button type="button" class="tab-btn" role="tab" data-view="map" aria-selected="false">🗺️ Mappa Interattiva</button>
-        <button type="button" class="tab-btn" role="tab" data-view="compare" aria-selected="false">⚖️ Confronta (<span id="compare-count">0</span>)</button>
+        <button type="button" class="tab-btn" role="tab" data-view="plan" aria-selected="false">🗓️ Planning</button>
+        <button type="button" class="tab-btn" role="tab" data-view="table" aria-selected="false">📊 Tabella</button>
+        <button type="button" class="tab-btn" role="tab" data-view="map" aria-selected="false">🗺️ Mappa</button>
+        <button type="button" class="tab-btn" role="tab" data-view="compare" aria-selected="false">⚖️ (<span id="compare-count">0</span>)</button>
       </div>
       <div class="count-badge" id="result-count"></div>
     </div>
+
+    <!-- View 0: Collaborative Day-by-Day Planner -->
+    <section id="view-plan" class="hidden" aria-label="Pianificatore viaggio giorno per giorno"></section>
 
     <!-- View 1: Cards -->
     <section id="view-cards" class="cards-grid" aria-label="Elenco schede escursioni"></section>
@@ -1080,6 +1201,11 @@
               <th scope="col" data-type="number">
                 <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
                   🌡️ Temp / Quota <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  🚗 Da alloggio <span class="sort-icon" aria-hidden="true"></span>
                 </button>
               </th>
               <th scope="col" data-type="number">
@@ -1138,6 +1264,7 @@
       <div class="dlg-meta-grid" id="dlg-meta"></div>
       <div id="dlg-weather-box" class="weather-box"></div>
       <div id="dlg-access-box" class="access-box"></div>
+      <div id="dlg-plan-row" class="day-add-row" style="background:var(--surface-alt); padding:.55rem .7rem; border-radius:10px;"></div>
       <div id="dlg-kid-box" class="kid-box"></div>
       <div>
         <strong>✨ Punti salienti:</strong>
@@ -1212,8 +1339,41 @@
       voterName: '',
       votes: {},
       comments: {},
+      plan: null, // array of 15 day objects synced with Firebase /plan
       compareIds: new Set(['06_laguna_capri', '10_laguna_torre_mirador_maestri', '18_mirador_cuernos_salto_grande', '27_laguna_esmeralda']),
     };
+
+    function fmtMins(m) {
+      if (!m || m <= 0) return '0 min';
+      if (m < 60) return `${m} min`;
+      const h = Math.floor(m / 60), rm = m % 60;
+      return rm ? `${h}h ${String(rm).padStart(2, '0')}m` : `${h}h`;
+    }
+
+    function getActivePlan() {
+      if (Array.isArray(state.plan) && state.plan.length) return state.plan;
+      return DATA && DATA.defaultPlan ? JSON.parse(JSON.stringify(DATA.defaultPlan)) : [];
+    }
+
+    async function savePlanToFirebase(newPlan) {
+      state.plan = newPlan;
+      renderPlanner();
+      if (!currentUser) return;
+      try {
+        const aq = await getAuthQuery();
+        const res = await fetch(`${DB_URL}/plan.json${aq}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newPlan),
+        });
+        if (!res.ok) throw new Error('Plan save failed');
+        const statusEl = document.getElementById('sync-status');
+        if (statusEl) statusEl.textContent = `🟢 Planning salvato (${state.voterName})`;
+      } catch (e) {
+        alert('Errore nel salvataggio del planning su Firebase.');
+        syncFromFirebase();
+      }
+    }
 
     function escHtml(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1250,13 +1410,20 @@
       const statusEl = document.getElementById('sync-status');
       try {
         const aq = await getAuthQuery();
-        const [vRes, cRes] = await Promise.all([
+        const [vRes, cRes, pRes] = await Promise.all([
           fetch(`${DB_URL}/votes.json${aq}`, { cache: 'no-store' }),
           fetch(`${DB_URL}/comments.json${aq}`, { cache: 'no-store' }),
+          fetch(`${DB_URL}/plan.json${aq}`, { cache: 'no-store' }),
         ]);
         if (!vRes.ok || !cRes.ok) throw new Error('HTTP ' + vRes.status);
         state.votes = (await vRes.json()) || {};
         state.comments = (await cRes.json()) || {};
+        const remotePlan = pRes.ok ? await pRes.json() : null;
+        if (Array.isArray(remotePlan) && remotePlan.length) {
+          state.plan = remotePlan.map(d => ({ ...d, hikeIds: Array.isArray(d.hikeIds) ? d.hikeIds : [] }));
+        } else if (!state.plan && DATA.defaultPlan) {
+          state.plan = JSON.parse(JSON.stringify(DATA.defaultPlan));
+        }
         const now = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
         if (statusEl) statusEl.textContent = `🟢 Live sincronizzato (${now})`;
         updateAll();
@@ -1512,6 +1679,7 @@
             <div class="card-badges">
               <span class="badge badge-${h.accessType}">${h.accessLabel}</span>
               <span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span>
+              ${h.driveFromBase ? `<span class="drive-pill">${h.driveFromBase.label}</span>` : ''}
             </div>
             <h3>${h.name}</h3>
             <div class="metrics">
@@ -1562,6 +1730,7 @@
           <td data-value="${h.elevM}">${h.elevM} m</td>
           <td data-value="${h.durationH}">${h.durationH} h</td>
           <td data-value="${h.weather ? h.weather.tMaxC : 0}">${h.weather ? `${h.weather.icon} <strong>${h.weather.tMinC}–${h.weather.tMaxC}°C</strong><br><span style="font-size:.73rem;color:var(--muted);">max ${h.weather.maxAltM} m • 💧${h.weather.rainPct}%</span>` : '—'}</td>
+          <td data-value="${h.driveFromBase ? h.driveFromBase.min : 999}">${h.driveFromBase ? (h.driveFromBase.mode === 'walk' ? `🚶 <strong>A piedi</strong><br><span style="font-size:.73rem;color:var(--muted);">${h.driveFromBase.km} km</span>` : `🚗 <strong>${h.driveFromBase.km} km</strong><br><span style="font-size:.73rem;color:var(--muted);">${fmtMins(h.driveFromBase.min)} andata</span>`) : '—'}</td>
           <td data-value="${ACCESS_RANK[h.accessType]}"><span class="badge badge-${h.accessType}">${h.accessLabel}</span></td>
           <td data-value="${KID_RANK[h.kidRating]}"><span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span></td>
           <td data-value="${st.score}"><span class="score-pill">🏆 ${st.score} pt</span> <span style="font-size:.75rem;color:var(--muted);">(${st.count} • 💬${st.commentList.length})</span></td>
@@ -1698,7 +1867,29 @@
 
       const ab = document.getElementById('dlg-access-box');
       ab.className = `access-box ${h.accessType}`;
-      ab.innerHTML = `<strong>🚗 Autonomia in Auto a Noleggio (${h.accessLabel}):</strong> ${h.accessNote}`;
+      const dInfo = h.driveFromBase ? `<br><strong>📍 Distanza dall'alloggio (${h.driveFromBase.from}):</strong> ${h.driveFromBase.label} → <em>${h.driveFromBase.to}</em>` : '';
+      ab.innerHTML = `<strong>🚗 Autonomia in Auto a Noleggio (${h.accessLabel}):</strong> ${h.accessNote}${dInfo}`;
+
+      const planDays = getActivePlan();
+      const pr = document.getElementById('dlg-plan-row');
+      if (pr && planDays.length) {
+        const opts = planDays.map(d => `<option value="${d.dayId}" ${d.phaseKey === h.phaseKey ? 'style="font-weight:700;"' : ''}>${d.dateLbl} – ${d.zone}</option>`).join('');
+        pr.innerHTML = `
+          <strong style="font-size:.82rem;">🗓️ Aggiungi al Planning:</strong>
+          <select id="dlg-plan-day-select">${opts}</select>
+          <button type="button" id="dlg-plan-add-btn" class="btn btn-primary btn-sm">+ Pianifica</button>
+        `;
+        document.getElementById('dlg-plan-add-btn').onclick = () => {
+          const dayId = document.getElementById('dlg-plan-day-select').value;
+          const next = getActivePlan();
+          const day = next.find(d => d.dayId === dayId);
+          if (day && !day.hikeIds.includes(h.id)) {
+            day.hikeIds.push(h.id);
+            savePlanToFirebase(next);
+            alert(`Aggiunta "${h.name}" a ${day.dateLbl}!`);
+          }
+        };
+      }
 
       const kb = document.getElementById('dlg-kid-box');
       kb.className = `kid-box ${h.kidRating}`;
@@ -1729,7 +1920,136 @@
     }
     window.openDetailById = openDetailById;
 
+    function renderPlanner() {
+      const container = document.getElementById('view-plan');
+      if (!container || !DATA) return;
+      const plan = getActivePlan();
+      const ov = DATA.tripOverview || { phases: [], transfers: [] };
+      const hikeById = Object.fromEntries(DATA.hikes.map(h => [h.id, h]));
+
+      let totalTransferKm = 0, totalTransferMin = 0, totalDailyDriveKm = 0, totalDailyDriveMin = 0, totalHikeHours = 0;
+      plan.forEach(d => {
+        totalTransferKm += d.transferKm || 0;
+        totalTransferMin += d.transferMin || 0;
+        const maxDayDrive = (d.hikeIds || []).reduce((acc, id) => {
+          const h = hikeById[id];
+          if (!h || !h.driveFromBase || h.driveFromBase.mode !== 'car') return acc;
+          return { km: Math.max(acc.km, h.driveFromBase.km * 2), min: Math.max(acc.min, h.driveFromBase.roundTripMin) };
+        }, { km: 0, min: 0 });
+        totalDailyDriveKm += maxDayDrive.km;
+        totalDailyDriveMin += maxDayDrive.min;
+        (d.hikeIds || []).forEach(id => { if (hikeById[id]) totalHikeHours += hikeById[id].durationH; });
+      });
+
+      const phaseCards = ov.phases.map(p => `
+        <div class="plan-phase-card" style="border-left-color:${p.color};">
+          <strong>${p.name}</strong>
+          <div>${p.dates} • <b>${p.nights} notti</b> (${p.fullDays} utili)</div>
+          <div style="font-size:.76rem; color:var(--muted); margin-top:.15rem;">🏠 ${p.base}</div>
+        </div>
+      `).join('');
+
+      const summaryBar = `
+        <div class="strip" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem;">
+          <div>
+            <h2 style="margin:0 0 .25rem;">🗓️ Planning Collaborativo (24 Gen – 7 Feb • 15 giorni / 14 notti)</h2>
+            <div style="font-size:.85rem; color:var(--muted);">
+              🚗 <strong>Trasferimenti tra tappe:</strong> ~${Math.round(totalTransferKm)} km (~${fmtMins(totalTransferMin)}) &nbsp;•&nbsp;
+              🚙 <strong>Auto A/R per gite pianificate:</strong> ~${Math.round(totalDailyDriveKm)} km (~${fmtMins(totalDailyDriveMin)}) &nbsp;•&nbsp;
+              🥾 <strong>Attività pianificate:</strong> ~${totalHikeHours.toFixed(1)} ore
+            </div>
+          </div>
+          <button type="button" id="btn-reset-plan" class="btn btn-outline btn-sm">🔄 Ripristina proposta consigliata</button>
+        </div>
+        <div class="plan-summary-grid">${phaseCards}</div>
+      `;
+
+      const daysHtml = plan.map((d, dIdx) => {
+        const ids = d.hikeIds || [];
+        let dayHikeH = 0;
+        let maxDriveKm = 0, maxDriveMin = 0;
+        ids.forEach(id => {
+          const h = hikeById[id];
+          if (!h) return;
+          dayHikeH += h.durationH;
+          if (h.driveFromBase && h.driveFromBase.mode === 'car') {
+            maxDriveKm = Math.max(maxDriveKm, h.driveFromBase.km * 2);
+            maxDriveMin = Math.max(maxDriveMin, h.driveFromBase.roundTripMin);
+          }
+        });
+        const totalDayDriveMin = (d.transferMin || 0) + maxDriveMin;
+        const totalDayDriveKm = (d.transferKm || 0) + maxDriveKm;
+        const totalEffortH = dayHikeH + (totalDayDriveMin / 60);
+
+        const hikesList = ids.length ? ids.map((id, hIdx) => {
+          const h = hikeById[id];
+          if (!h) return '';
+          const drv = h.driveFromBase ? h.driveFromBase.label : '';
+          return `
+            <div class="day-hike-row">
+              <div class="day-hike-info">
+                <img src="${h.imageUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:.88rem;">${escHtml(h.name)}</div>
+                  <div style="font-size:.76rem; color:var(--muted);">
+                    ${h.distKm} km • ${h.elevM} m D+ • ~${h.durationH}h • ${drv} • <span class="badge badge-${h.kidRating}" style="padding:.1rem .4rem;">${KID_TEXT[h.kidRating]}</span>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; gap:.3rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" data-detail-id="${h.id}">Info</button>
+                ${hIdx > 0 ? `<button type="button" class="btn btn-outline btn-sm" data-plan-move="${dIdx}:${hIdx}:-1" aria-label="Sposta su">↑</button>` : ''}
+                ${hIdx < ids.length - 1 ? `<button type="button" class="btn btn-outline btn-sm" data-plan-move="${dIdx}:${hIdx}:1" aria-label="Sposta giù">↓</button>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" data-plan-rem="${dIdx}:${hIdx}" aria-label="Rimuovi dal giorno">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div style="font-size:.83rem; color:var(--muted); font-style:italic;">Nessuna escursione pianificata per questa giornata.</div>`;
+
+        const samePhase = DATA.hikes.filter(h => h.phaseKey === d.phaseKey);
+        const otherPhase = DATA.hikes.filter(h => h.phaseKey !== d.phaseKey);
+        const optHtml = `
+          <option value="">+ Scegli una gita o attività da aggiungere...</option>
+          <optgroup label="📍 Consigliate in questa zona (${d.zone})">
+            ${samePhase.map(h => `<option value="${h.id}">${h.name} (${h.driveFromBase ? h.driveFromBase.label : ''} • ~${h.durationH}h)</option>`).join('')}
+          </optgroup>
+          <optgroup label="🌎 Altre zone">
+            ${otherPhase.map(h => `<option value="${h.id}">[${PHASE_SHORT[h.phaseKey]}] ${h.name} (~${h.durationH}h)</option>`).join('')}
+          </optgroup>
+        `;
+
+        return `
+          <article class="day-card" data-phase="${d.phaseKey}">
+            <div class="day-head">
+              <div class="day-title">
+                <span>${escHtml(d.dateLbl)}</span>
+                <span class="badge badge-phase">${escHtml(d.zone)}</span>
+              </div>
+              <div class="day-stats">
+                <span class="drive-pill">🚗 Auto: ${Math.round(totalDayDriveKm)} km (~${fmtMins(totalDayDriveMin)})</span>
+                <span class="drive-pill">🥾 Attività: ~${dayHikeH.toFixed(1)}h</span>
+                ${totalEffortH > 10.5 ? `<span class="day-warn">⚠️ Giornata intensa (~${totalEffortH.toFixed(1)}h tot)</span>` : ''}
+              </div>
+            </div>
+            ${d.transferNote ? `<div class="day-transfer">${escHtml(d.transferNote)}</div>` : ''}
+            <div class="day-hikes">${hikesList}</div>
+            <div class="day-add-row">
+              <select data-plan-select="${dIdx}" aria-label="Aggiungi gita a ${d.dateLbl}">${optHtml}</select>
+              <button type="button" class="btn btn-primary btn-sm" data-plan-add="${dIdx}">+ Aggiungi</button>
+            </div>
+            <div class="day-note-box">
+              <textarea data-plan-note="${dIdx}" placeholder="Note del giorno (orario partenza, ristorante, biglietti da prenotare)...">${escHtml(d.notes || '')}</textarea>
+              <button type="button" class="btn btn-outline btn-sm" data-plan-save-note="${dIdx}">💾 Salva nota</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = `${summaryBar}<div class="plan-days">${daysHtml}</div>`;
+    }
+
     function updateAll() {
+      if (!DATA) return;
       const filtered = getFiltered();
       document.getElementById('result-count').textContent = `${filtered.length} di ${DATA.hikes.length} escursioni mostrate`;
       document.getElementById('compare-count').textContent = state.compareIds.size;
@@ -1746,6 +2066,7 @@
       renderCards(filtered);
       renderTable(filtered);
       renderSideBySide();
+      renderPlanner();
       if (state.view === 'map') renderMainMap(filtered);
     }
 
@@ -1854,7 +2175,7 @@
       btn.addEventListener('click', () => {
         state.view = btn.dataset.view;
         document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-        ['cards', 'table', 'map', 'compare'].forEach(v => {
+        ['cards', 'plan', 'table', 'map', 'compare'].forEach(v => {
           document.getElementById(`view-${v}`).classList.toggle('hidden', v !== state.view);
         });
         if (state.view === 'map') renderMainMap(getFiltered());
@@ -1884,6 +2205,56 @@
       if (rmBtn) {
         state.compareIds.delete(rmBtn.dataset.removeCompare);
         updateAll();
+        return;
+      }
+      const pAdd = e.target.closest('[data-plan-add]');
+      if (pAdd) {
+        const dIdx = Number(pAdd.dataset.planAdd);
+        const sel = document.querySelector(`select[data-plan-select="${dIdx}"]`);
+        if (sel && sel.value) {
+          const next = getActivePlan();
+          if (!next[dIdx].hikeIds.includes(sel.value)) {
+            next[dIdx].hikeIds.push(sel.value);
+            savePlanToFirebase(next);
+          }
+        }
+        return;
+      }
+      const pRem = e.target.closest('[data-plan-rem]');
+      if (pRem) {
+        const [dIdx, hIdx] = pRem.dataset.planRem.split(':').map(Number);
+        const next = getActivePlan();
+        next[dIdx].hikeIds.splice(hIdx, 1);
+        savePlanToFirebase(next);
+        return;
+      }
+      const pMov = e.target.closest('[data-plan-move]');
+      if (pMov) {
+        const [dIdx, hIdx, delta] = pMov.dataset.planMove.split(':').map(Number);
+        const next = getActivePlan();
+        const arr = next[dIdx].hikeIds;
+        const ni = hIdx + delta;
+        if (ni >= 0 && ni < arr.length) {
+          [arr[hIdx], arr[ni]] = [arr[ni], arr[hIdx]];
+          savePlanToFirebase(next);
+        }
+        return;
+      }
+      const pNote = e.target.closest('[data-plan-save-note]');
+      if (pNote) {
+        const dIdx = Number(pNote.dataset.planSaveNote);
+        const ta = document.querySelector(`textarea[data-plan-note="${dIdx}"]`);
+        if (ta) {
+          const next = getActivePlan();
+          next[dIdx].notes = ta.value.trim();
+          savePlanToFirebase(next);
+        }
+        return;
+      }
+      if (e.target.closest('#btn-reset-plan')) {
+        if (confirm('Vuoi ripristinare il planning consigliato di partenza? Le modifiche attuali verranno sovrascritte per tutti.')) {
+          savePlanToFirebase(JSON.parse(JSON.stringify(DATA.defaultPlan)));
+        }
       }
     });
 
