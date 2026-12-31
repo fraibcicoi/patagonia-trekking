@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Patagonia & Terra del Fuoco – Guida & Comparatore Trekking (46 Gite)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏔️</text></svg>" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-alt: #eef3f7;
+      --text: #132230;
+      --muted: #4b6175;
+      --border: #d4dfe8;
+      --primary: #0f5c8c;
+      --primary-dark: #0a3f61;
+      --accent: #0e7c66;
+      --f1: #1e88e5;
+      --f2: #2e7d32;
+      --f3: #ef6c00;
+      --f4: #c62828;
+      --top-bg: #e6f6ec; --top-fg: #145a32;
+      --buona-bg: #fef7e0; --buona-fg: #7d5600;
+      --imp-bg: #fff0e0; --imp-fg: #9a3e00;
+      --no-bg: #fdeaea; --no-fg: #8e1b1b;
+      --auto-bg: #e3f2fd; --auto-fg: #0d47a1;
+      --barca-bg: #fff3e0; --barca-fg: #bf360c;
+      --tour-bg: #f3e5f5; --tour-fg: #6a1b9a;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(15, 35, 55, 0.08);
+      --target-size: 24px;
+    }
+
+    @media (pointer: coarse) {
+      :root { --target-size: 44px; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3 { text-wrap: balance; }
+    p, li { text-wrap: pretty; }
+    :where(a, code) { overflow-wrap: anywhere; }
+    img, video { max-inline-size: 100%; block-size: auto; }
+    :where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"]), [role="button"], [role="tab"], label:has(input[type="checkbox"], input[type="radio"])) {
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+    }
+    :where([role="button"], [role="tab"], label:has(input[type="checkbox"], input[type="radio"])) {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Hero */
+    header.hero {
+      background: linear-gradient(135deg, #0b253c 0%, #12496e 55%, #166b63 100%);
+      color: #fff;
+      padding-block-start: max(1.5rem, env(safe-area-inset-top, 0px));
+      padding-block-end: 1.5rem;
+      padding-inline: max(1rem, env(safe-area-inset-left, 0px)) max(1rem, env(safe-area-inset-right, 0px));
+    }
+    .container { max-width: 1380px; margin-inline: auto; }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .hero h1 {
+      margin: 0 0 .35rem;
+      font-size: clamp(1.35rem, 1rem + 2.2vw, 2.2rem);
+      letter-spacing: -0.02em;
+    }
+    .hero p { margin: 0; opacity: .92; max-width: 74ch; font-size: .95rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .58rem .95rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: .88rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .12s ease, background .15s ease;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: #26c6da; color: #082032; }
+    .btn-primary:hover { background: #4dd0e1; }
+    .btn-ghost { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.28); }
+    .btn-ghost:hover { background: rgba(255,255,255,.24); }
+    .btn-outline { background: var(--surface); color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-sm { padding: .36rem .68rem; font-size: .8rem; border-radius: 8px; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+      gap: .65rem;
+      margin-top: 1.15rem;
+    }
+    .kpi {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 12px;
+      padding: .7rem .85rem;
+      backdrop-filter: blur(6px);
+    }
+    .kpi-val { font-size: clamp(1.2rem, 1rem + 1vw, 1.45rem); font-weight: 800; line-height: 1.15; }
+    .kpi-lbl { font-size: .76rem; opacity: .9; margin-top: .15rem; }
+
+    main {
+      padding-block: 1rem calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      padding-inline: max(.85rem, env(safe-area-inset-left, 0px)) max(.85rem, env(safe-area-inset-right, 0px));
+    }
+
+    /* Collapsible mobile-friendly panels */
+    details.collapsible-panel > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 700;
+      font-size: 1rem;
+      min-block-size: var(--target-size);
+      user-select: none;
+    }
+    details.collapsible-panel > summary::-webkit-details-marker { display: none; }
+    details.collapsible-panel > summary::after {
+      content: "▾";
+      font-size: 1.1rem;
+      color: var(--muted);
+      transition: transform .2s ease;
+    }
+    details.collapsible-panel:not([open]) > summary::after { transform: rotate(-90deg); }
+    details.collapsible-panel[open] > summary { margin-bottom: .75rem; }
+    .summary-badge {
+      font-size: .76rem;
+      font-weight: 700;
+      padding: .18rem .55rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      margin-inline-start: auto;
+    }
+
+    /* Strip */
+    .strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .strip h2 { margin: 0 0 .7rem; font-size: 1.02rem; }
+    .accom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: .65rem;
+    }
+    .accom-card {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: .65rem .8rem;
+      font-size: .83rem;
+    }
+    .accom-card strong { display: block; font-size: .88rem; margin-bottom: .12rem; }
+    .portal-pills { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+    .portal-pill {
+      font-size: .78rem;
+      padding: .3rem .65rem;
+      border-radius: 999px;
+      background: #e8f1f8;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .portal-pill:hover { background: #d5e6f4; }
+
+    /* Filters */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+    .filter-group-lbl {
+      font-size: .75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      margin-right: .25rem;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .45rem;
+    }
+    .pill-btn {
+      padding: .38rem .78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pill-btn.kid-top[aria-pressed="true"] { background: #1e7e34; border-color: #1e7e34; }
+    .pill-btn.kid-buona[aria-pressed="true"] { background: #b27b00; border-color: #b27b00; }
+    .pill-btn.kid-imp[aria-pressed="true"] { background: #d35400; border-color: #d35400; }
+    .pill-btn.kid-no[aria-pressed="true"] { background: #b71c1c; border-color: #b71c1c; }
+    .pill-btn.acc-autonoma[aria-pressed="true"] { background: #1565c0; border-color: #1565c0; }
+    .pill-btn.acc-barca[aria-pressed="true"] { background: #d84315; border-color: #d84315; }
+    .pill-btn.acc-tour[aria-pressed="true"] { background: #6a1b9a; border-color: #6a1b9a; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: .85rem;
+      align-items: end;
+      padding-top: .35rem;
+      border-top: 1px solid var(--surface-alt);
+    }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: .28rem;
+    }
+    .field input[type="search"] {
+      width: 100%;
+      padding: .5rem .75rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: .88rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    /* View switcher */
+    .view-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: .25rem;
+      gap: .25rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: .46rem .88rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] { background: var(--primary); color: #fff; }
+    .count-badge { font-weight: 700; color: var(--muted); font-size: .9rem; }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+      gap: 1rem;
+    }
+    .hike-card {
+      container-type: inline-size;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      border-top: 4px solid var(--primary);
+    }
+    @container (width < 340px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+    .hike-card[data-phase="fase1"] { border-top-color: var(--f1); }
+    .hike-card[data-phase="fase2"] { border-top-color: var(--f2); }
+    .hike-card[data-phase="fase3"] { border-top-color: var(--f3); }
+    .hike-card[data-phase="fase4"] { border-top-color: var(--f4); }
+
+    .card-photo-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #dce6ee;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .35s ease;
+    }
+    .hike-card:hover .card-photo-wrap img { transform: scale(1.03); }
+    .photo-overlay {
+      position: absolute;
+      inset-block-start: .55rem;
+      inset-inline-start: .55rem;
+      inset-inline-end: .55rem;
+      display: flex;
+      justify-content: space-between;
+      gap: .4rem;
+      pointer-events: none;
+    }
+    .photo-pill {
+      background: rgba(11, 30, 48, 0.8);
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .22rem .55rem;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .photo-pill.tour-warn { background: rgba(106, 27, 154, 0.92); }
+    .photo-pill.barca-warn { background: rgba(191, 54, 12, 0.92); }
+
+    .card-body {
+      padding: .95rem 1.05rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      flex-grow: 1;
+    }
+
+    .card-badges { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: .2rem .52rem;
+      border-radius: 999px;
+      font-size: .73rem;
+      font-weight: 700;
+    }
+    .badge-top { background: var(--top-bg); color: var(--top-fg); }
+    .badge-buona { background: var(--buona-bg); color: var(--buona-fg); }
+    .badge-impegnativa { background: var(--imp-bg); color: var(--imp-fg); }
+    .badge-no { background: var(--no-bg); color: var(--no-fg); }
+    .badge-autonoma { background: var(--auto-bg); color: var(--auto-fg); }
+    .badge-barca { background: var(--barca-bg); color: var(--barca-fg); }
+    .badge-tour { background: var(--tour-bg); color: var(--tour-fg); }
+    .badge-phase { background: var(--surface-alt); color: var(--muted); }
+
+    .hike-card h3 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .35rem;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: .48rem;
+      text-align: center;
+    }
+    .metric strong { display: block; font-size: .9rem; }
+    .metric span { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+
+    .kid-box {
+      font-size: .82rem;
+      padding: .48rem .65rem;
+      border-radius: 9px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+    }
+    .kid-box.no { border-left-color: var(--no-fg); background: #fff7f7; }
+    .kid-box.impegnativa { border-left-color: var(--imp-fg); background: #fffaf3; }
+
+    .access-box {
+      font-size: .8rem;
+      padding: .45rem .65rem;
+      border-radius: 9px;
+      background: #f2f7fc;
+      border-left: 3px solid #1565c0;
+    }
+    .access-box.tour { background: #fbf4fd; border-left-color: #6a1b9a; }
+    .access-box.barca { background: #fff6f0; border-left-color: #d84315; }
+
+    .card-desc { margin: 0; font-size: .83rem; color: var(--muted); flex-grow: 1; }
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .45rem;
+      padding-top: .5rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .compare-check {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+
+    /* Responsive + Sortable Table (modern-web-guidance compliant) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(680px, 72dvh);
+      container-type: inline-size;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .table-wrapper:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+    #compare-table {
+      width: 100%;
+      min-inline-size: 1060px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: .84rem;
+    }
+    #compare-table caption {
+      text-align: left;
+      padding: .8rem 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    #compare-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #eaf1f7;
+    }
+    #compare-table th, #compare-table td {
+      padding: .6rem .7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    #compare-table th:has(> button) { padding: 0; }
+    #compare-table th > button {
+      width: 100%;
+      min-height: 40px;
+      padding: .6rem .7rem;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .3rem;
+    }
+    #compare-table th > button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+    #compare-table th > button .sort-icon { opacity: .35; font-size: .75rem; }
+    #compare-table th[aria-sort="ascending"] > button .sort-icon::after { content: "▲"; }
+    #compare-table th[aria-sort="descending"] > button .sort-icon::after { content: "▼"; }
+    #compare-table th:not([aria-sort]) > button .sort-icon::after { content: "⇅"; }
+    #compare-table th[aria-sort] > button .sort-icon { opacity: 1; color: var(--primary); }
+
+    #compare-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 700;
+      max-width: 250px;
+    }
+    .tbl-thumb {
+      width: 44px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 5px;
+      vertical-align: middle;
+      margin-right: .45rem;
+      flex-shrink: 0;
+    }
+    .tbl-name-cell { display: flex; align-items: center; }
+
+    #compare-table tbody tr:hover td,
+    #compare-table tbody tr:hover th { background: #f4f9fd; }
+    #compare-table tbody tr { view-transition-name: match-element; }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+    }
+
+    @container (width < 700px) {
+      #compare-table { min-inline-size: 0; }
+      #compare-table, #compare-table thead, #compare-table tbody,
+      #compare-table tr, #compare-table th, #compare-table td { display: block; }
+      #compare-table thead { display: none; }
+      #compare-table tr {
+        margin: .75rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      #compare-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        max-width: none;
+        background: #eaf1f7;
+      }
+      #compare-table {
+        --label-2: "Fase";
+        --label-3: "Distanza";
+        --label-4: "Dislivello D+";
+        --label-5: "Durata";
+        --label-6: "Accesso Auto/Tour";
+        --label-7: "Bimba 5 anni";
+        --label-8: "Azioni";
+      }
+      #compare-table td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; }
+      #compare-table td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; }
+      #compare-table td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; }
+      #compare-table td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; }
+      #compare-table td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; }
+      #compare-table td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; }
+      #compare-table td:nth-child(8)::before { content: var(--label-8) ": "; font-weight: 700; }
+    }
+
+    /* Map view */
+    #main-map {
+      height: min(640px, 68dvh);
+      min-height: 360px;
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* Side-by-side comparison */
+    .sbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .sbs-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .sbs-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .sbs-inner { padding: .95rem 1rem; }
+    .bar-wrap { margin: .45rem 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 600; }
+    .bar-track { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin-top: .2rem; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .bar-fill.elev { background: #ef6c00; }
+    .bar-fill.dur { background: #0e7c66; }
+
+    /* Native Modal Dialog */
+    dialog:modal {
+      overscroll-behavior: contain;
+      width: min(920px, 95dvw);
+      max-block-size: 92dvh;
+      border: 0;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(0,0,0,.32);
+      color: var(--text);
+      overflow: auto;
+    }
+    @media (max-width: 640px) {
+      dialog:modal {
+        width: 100dvw;
+        max-width: 100dvw;
+        max-block-size: 94dvh;
+        margin-block: auto 0;
+        margin-inline: 0;
+        border-radius: 18px 18px 0 0;
+      }
+      .dlg-body {
+        padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      }
+      .dlg-header { padding: .9rem 1rem; }
+      .dlg-media-grid { grid-template-columns: 1fr; }
+      .dlg-photo-box img { height: 200px; }
+      #dialog-map { height: 220px; }
+      .view-bar .tabs {
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 900;
+        border-radius: 0;
+        border-inline: 0;
+        border-block-end: 0;
+        border-top: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 -4px 18px rgba(15, 35, 55, 0.1);
+        justify-content: space-around;
+        padding-block: .35rem max(.45rem, env(safe-area-inset-bottom, 0px));
+        padding-inline: max(.35rem, env(safe-area-inset-left, 0px)) max(.35rem, env(safe-area-inset-right, 0px));
+      }
+      .tab-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        font-size: .72rem;
+        padding: .42rem .2rem;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .hero-actions { width: 100%; }
+      .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
+    }
+    dialog::backdrop {
+      background: rgba(9, 25, 41, 0.58);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.1rem 1.3rem;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .dlg-header h1 { margin: .25rem 0 0; font-size: 1.22rem; line-height: 1.25; }
+    .dlg-body { padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: .95rem; }
+    .dlg-media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: .85rem;
+    }
+    .dlg-photo-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #dce6ee;
+      display: flex;
+      flex-direction: column;
+    }
+    .dlg-photo-box img { width: 100%; height: 245px; object-fit: cover; display: block; }
+    .dlg-photo-cap { font-size: .75rem; color: var(--muted); padding: .35rem .6rem; background: var(--surface-alt); }
+    #dialog-map { height: 278px; width: 100%; border-radius: 12px; border: 1px solid var(--border); }
+    .dlg-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: .6rem;
+    }
+    .dlg-meta-box {
+      background: var(--surface-alt);
+      padding: .6rem .75rem;
+      border-radius: 10px;
+      font-size: .83rem;
+    }
+    .dlg-meta-box strong { display: block; font-size: .93rem; }
+    .dlg-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <h1>Patagonia & Terra del Fuoco – Guida & Comparatore Trekking</h1>
+          <p><strong>46 escursioni</strong> selezionate sotto i 1.500 m D+ con foto reali dei luoghi, valutazione per <strong>bambina di 5 anni allenata</strong>, indicazione chiara di <strong>autonomia in auto a noleggio vs barca/tour obbligatorio</strong> e tracce GPX scaricabili.</p>
+        </div>
+        <div class="hero-actions">
+          <a id="umap-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">🗺️ Apri Mappa uMap</a>
+          <button type="button" id="btn-auto-top" class="btn btn-ghost">🚗 + 🟢 Autonome & TOP 5 anni</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Accommodations & Park Portals -->
+    <details id="accom-panel" class="strip collapsible-panel" open>
+      <summary>
+        <span>🏠 Alloggi, Voli & Portali Parchi</span>
+        <span class="summary-badge">24 Gen – 7 Feb</span>
+      </summary>
+      <div class="accom-grid" id="accom-grid"></div>
+      <div class="portal-pills" id="portal-pills"></div>
+    </details>
+
+    <!-- Filters -->
+    <details id="filters-panel" class="filters collapsible-panel" open>
+      <summary>
+        <span>🔎 Filtri Escursioni (Zona, Auto/Tour, Bimba 5 anni, D+)</span>
+        <span class="summary-badge" id="active-filters-badge">Tutti</span>
+      </summary>
+      <div style="display:flex; flex-direction:column; gap:.75rem;">
+        <div class="filter-row" id="phase-pills" role="group" aria-label="Filtra per fase"></div>
+        <div class="filter-row" id="access-pills" role="group" aria-label="Filtra per accesso con auto a noleggio"></div>
+        <div class="filter-row" id="kid-pills" role="group" aria-label="Filtra per idoneità 5 anni"></div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="search-input">Cerca escursione, luogo o parola chiave</label>
+            <input type="search" id="search-input" placeholder="Es. fenicotteri, ghiacciaio, cascata, Fitz Roy..." />
+          </div>
+          <div class="field">
+            <label for="elev-range"><span>Dislivello max (D+)</span><span id="elev-val">1500 m</span></label>
+            <input type="range" id="elev-range" min="100" max="1500" step="50" value="1500" />
+          </div>
+          <div class="field">
+            <label for="dist-range"><span>Distanza max (A/R)</span><span id="dist-val">30 km</span></label>
+            <input type="range" id="dist-range" min="3" max="30" step="1" value="30" />
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- View Switcher -->
+    <div class="view-bar">
+      <div class="tabs" role="tablist" aria-label="Modalità di visualizzazione">
+        <button type="button" class="tab-btn" role="tab" data-view="cards" aria-selected="true">📋 Schede</button>
+        <button type="button" class="tab-btn" role="tab" data-view="table" aria-selected="false">📊 Tabella Comparativa</button>
+        <button type="button" class="tab-btn" role="tab" data-view="map" aria-selected="false">🗺️ Mappa Interattiva</button>
+        <button type="button" class="tab-btn" role="tab" data-view="compare" aria-selected="false">⚖️ Confronta (<span id="compare-count">0</span>)</button>
+      </div>
+      <div class="count-badge" id="result-count"></div>
+    </div>
+
+    <!-- View 1: Cards -->
+    <section id="view-cards" class="cards-grid" aria-label="Elenco schede escursioni"></section>
+
+    <!-- View 2: Sortable Responsive Table -->
+    <section id="view-table" class="hidden" aria-label="Tabella comparativa">
+      <div id="sort-status" role="status" class="sr-only"></div>
+      <div tabindex="0" role="region" aria-labelledby="compare-caption" class="table-wrapper">
+        <table id="compare-table">
+          <caption id="compare-caption">Confronto tecnico di tutte le escursioni filtrate — clicca le intestazioni per ordinare</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Escursione <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="text">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Fase <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Distanza <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Dislivello D+ <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Durata <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Accesso Auto / Tour <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col" data-type="number">
+                <button type="button" commandfor="compare-table" command="--sort" aria-description="Sortable">
+                  Bimba 5 anni <span class="sort-icon" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: Full Interactive Map -->
+    <section id="view-map" class="hidden" aria-label="Mappa interattiva delle tracce">
+      <div id="main-map"></div>
+    </section>
+
+    <!-- View 4: Side-by-Side Comparison -->
+    <section id="view-compare" class="hidden" aria-label="Confronto affiancato">
+      <div id="sbs-container"></div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog -->
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dlg-header">
+      <div>
+        <div class="card-badges" id="dlg-badges"></div>
+        <h1 id="dialog-title">Dettaglio escursione</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-outline btn-sm" autofocus aria-label="Chiudi dettaglio">✕ Chiudi</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <div class="dlg-media-grid">
+        <div class="dlg-photo-box">
+          <img id="dlg-img" src="" alt="" />
+          <div class="dlg-photo-cap" id="dlg-img-cap"></div>
+        </div>
+        <div id="dialog-map"></div>
+      </div>
+      <div class="dlg-meta-grid" id="dlg-meta"></div>
+      <div id="dlg-access-box" class="access-box"></div>
+      <div id="dlg-kid-box" class="kid-box"></div>
+      <div>
+        <strong>✨ Punti salienti:</strong>
+        <p id="dlg-highlights" style="margin:.25rem 0 0;"></p>
+      </div>
+      <div>
+        <strong>ℹ️ Note logistiche & regole:</strong>
+        <p id="dlg-notes" style="margin:.25rem 0 0;"></p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; padding-top:.5rem; border-top:1px solid var(--border);">
+        <div class="dlg-links" id="dlg-links"></div>
+        <button type="button" id="dlg-download-gpx" class="btn btn-primary btn-sm">⬇️ Scarica GPX</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./data.js"></script>
+  <script>
+    const DATA = window.PATAGONIA_DATA;
+    const PHASE_COLORS = { fase1: '#1e88e5', fase2: '#2e7d32', fase3: '#ef6c00', fase4: '#c62828' };
+    const PHASE_SHORT = { fase1: 'El Calafate', fase2: 'El Chaltén', fase3: 'Natales & TdP', fase4: 'Ushuaia' };
+    const KID_RANK = { top: 1, buona: 2, impegnativa: 3, no: 4 };
+    const KID_TEXT = { top: '🟢 TOP 5 anni', buona: '🟡 Buona (5a allenata)', impegnativa: '🟠 Impegnativa/Parziale', no: '🔴 Sconsigliata 5a' };
+    const ACCESS_RANK = { autonoma: 1, barca: 2, tour: 3 };
+
+    const state = {
+      phase: 'all',
+      access: 'all',
+      kid: 'all',
+      maxElev: 1500,
+      maxDist: 30,
+      query: '',
+      view: 'cards',
+      compareIds: new Set(['06_laguna_capri', '10_laguna_torre_mirador_maestri', '18_mirador_cuernos_salto_grande', '27_laguna_esmeralda']),
+    };
+
+    let mainMap = null, mainLayerGroup = null;
+    let dlgMap = null, dlgLayerGroup = null;
+    let activeDialogHike = null;
+
+    document.getElementById('umap-link').href = DATA.umapPublicUrl;
+
+    function renderKPIs() {
+      const total = DATA.hikes.length;
+      const autoCount = DATA.hikes.filter(h => h.accessType === 'autonoma').length;
+      const tourBoatCount = DATA.hikes.filter(h => h.accessType !== 'autonoma').length;
+      const topCount = DATA.hikes.filter(h => h.kidRating === 'top').length;
+      const goodCount = DATA.hikes.filter(h => h.kidRating === 'top' || h.kidRating === 'buona').length;
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi"><div class="kpi-val">${total}</div><div class="kpi-lbl">Escursioni totali con foto e GPX</div></div>
+        <div class="kpi"><div class="kpi-val">${autoCount} 🚗</div><div class="kpi-lbl">Autonome con auto a noleggio</div></div>
+        <div class="kpi"><div class="kpi-val">${tourBoatCount} ⛴️/🚌</div><div class="kpi-lbl">Richiedono barca o tour guidato</div></div>
+        <div class="kpi"><div class="kpi-val">${topCount} 🟢</div><div class="kpi-lbl">TOP perfette per bimba 5 anni</div></div>
+        <div class="kpi"><div class="kpi-val">${goodCount}</div><div class="kpi-lbl">Idonee (TOP + Buone allenata)</div></div>
+      `;
+    }
+
+    function renderAccommodations() {
+      document.getElementById('accom-grid').innerHTML = DATA.accommodations.map(a => `
+        <div class="accom-card">
+          <strong>${a.name}</strong>
+          <div>${a.dates}</div>
+          <div style="color:var(--muted); font-size:.78rem;">${a.address}</div>
+        </div>
+      `).join('');
+      document.getElementById('portal-pills').innerHTML = DATA.parkPortals.map(p =>
+        `<a class="portal-pill" href="${p.url}" target="_blank" rel="noopener">🏛️ ${p.name} (${p.area}) ↗</a>`
+      ).join('');
+    }
+
+    function renderFilterPills() {
+      const phases = [
+        ['all', 'Tutte le fasi'],
+        ['fase1', '1. El Calafate'],
+        ['fase2', '2. El Chaltén'],
+        ['fase3', '3. Natales & TdP'],
+        ['fase4', '4. Ushuaia'],
+      ];
+      document.getElementById('phase-pills').innerHTML =
+        `<span class="filter-group-lbl">Zona:</span>` +
+        phases.map(([k, l]) =>
+          `<button type="button" class="pill-btn" data-phase="${k}" aria-pressed="${state.phase === k}">${l}</button>`
+        ).join('');
+
+      const accesses = [
+        ['all', 'Tutte'],
+        ['autonoma', '🚗 Autonoma in auto'],
+        ['barca', '⛴️ Richiede barca / catamarano'],
+        ['tour', '🚌 Tour / Guida obbligatoria'],
+      ];
+      document.getElementById('access-pills').innerHTML =
+        `<span class="filter-group-lbl">Auto / Tour:</span>` +
+        accesses.map(([k, l]) =>
+          `<button type="button" class="pill-btn ${k !== 'all' ? 'acc-' + k : ''}" data-access="${k}" aria-pressed="${state.access === k}">${l}</button>`
+        ).join('');
+
+      const kids = [
+        ['all', 'Tutte'],
+        ['top', '🟢 TOP 5 anni'],
+        ['buona', '🟡 Buona (allenata)'],
+        ['impegnativa', '🟠 Impegnativa / Parziale'],
+        ['no', '🔴 Solo adulti / Vietata'],
+      ];
+      document.getElementById('kid-pills').innerHTML =
+        `<span class="filter-group-lbl">Bimba 5 anni:</span>` +
+        kids.map(([k, l]) =>
+          `<button type="button" class="pill-btn ${k !== 'all' ? 'kid-' + k : ''}" data-kid="${k}" aria-pressed="${state.kid === k}">${l}</button>`
+        ).join('');
+    }
+
+    function getFiltered() {
+      const q = state.query.trim().toLowerCase();
+      return DATA.hikes.filter(h => {
+        if (state.phase !== 'all' && h.phaseKey !== state.phase) return false;
+        if (state.access !== 'all' && h.accessType !== state.access) return false;
+        if (state.kid !== 'all' && h.kidRating !== state.kid) return false;
+        if (h.elevM > state.maxElev) return false;
+        if (h.distKm > state.maxDist) return false;
+        if (q) {
+          const hay = `${h.name} ${h.phase} ${h.highlights} ${h.notes} ${h.kidNote} ${h.accessLabel} ${h.accessNote} ${h.terrain}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function generateGpxString(h) {
+      const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const pts = h.coords.map(([lat, lon]) => `      <trkpt lat="${lat}" lon="${lon}"/>`).join('\n');
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="PatagoniaSPA" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${esc(h.name)}</name></metadata>\n  <trk><name>${esc(h.name)}</name><trkseg>\n${pts}\n  </trkseg></trk>\n</gpx>`;
+    }
+
+    function downloadGpx(h) {
+      const blob = new Blob([generateGpxString(h)], { type: 'application/gpx+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = h.gpxFile;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderCards(list) {
+      const el = document.getElementById('view-cards');
+      if (!list.length) {
+        el.innerHTML = `<div class="strip" style="grid-column:1/-1; text-align:center;">Nessuna gita trovata con questi filtri. Prova a modificare i criteri sopra!</div>`;
+        return;
+      }
+      el.innerHTML = list.map(h => `
+        <article class="hike-card" data-phase="${h.phaseKey}">
+          <div class="card-photo-wrap" data-detail-id="${h.id}" title="Clicca per dettagli e mappa">
+            <img src="${h.imageUrl}" alt="${h.name}" loading="lazy" referrerpolicy="no-referrer" />
+            <div class="photo-overlay">
+              <span class="photo-pill">${PHASE_SHORT[h.phaseKey]}</span>
+              ${h.accessType === 'tour' ? '<span class="photo-pill tour-warn">🚌 Tour obbligatorio</span>' : ''}
+              ${h.accessType === 'barca' ? '<span class="photo-pill barca-warn">⛴️ Richiede barca</span>' : ''}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-badges">
+              <span class="badge badge-${h.accessType}">${h.accessLabel}</span>
+              <span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span>
+            </div>
+            <h3>${h.name}</h3>
+            <div class="metrics">
+              <div class="metric"><strong>${h.distKm} km</strong><span>Distanza</span></div>
+              <div class="metric"><strong>${h.elevM} m</strong><span>D+</span></div>
+              <div class="metric"><strong>${h.durationH} h</strong><span>Durata</span></div>
+              <div class="metric"><strong>${h.difficulty}</strong><span>Livello</span></div>
+            </div>
+            <div class="access-box ${h.accessType}">
+              <strong>Auto / Accesso:</strong> ${h.accessNote}
+            </div>
+            <div class="kid-box ${h.kidRating}">
+              <strong>Bimba 5 anni:</strong> ${h.kidNote}
+            </div>
+            <p class="card-desc"><strong>✨ Highlights:</strong> ${h.highlights}</p>
+            <div class="card-actions">
+              <label class="compare-check">
+                <input type="checkbox" data-compare-id="${h.id}" ${state.compareIds.has(h.id) ? 'checked' : ''} />
+                Confronta
+              </label>
+              <div style="display:flex; gap:.4rem;">
+                <button type="button" class="btn btn-outline btn-sm" data-gpx-id="${h.id}">⬇️ GPX</button>
+                <button type="button" class="btn btn-primary btn-sm" data-detail-id="${h.id}">Dettagli & Mappa</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('compare-tbody');
+      tbody.innerHTML = list.map(h => `
+        <tr data-id="${h.id}">
+          <th scope="row">
+            <div class="tbl-name-cell">
+              <img class="tbl-thumb" src="${h.imageUrl}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              <span>${h.name}</span>
+            </div>
+          </th>
+          <td>${PHASE_SHORT[h.phaseKey]}</td>
+          <td data-value="${h.distKm}">${h.distKm} km</td>
+          <td data-value="${h.elevM}">${h.elevM} m</td>
+          <td data-value="${h.durationH}">${h.durationH} h</td>
+          <td data-value="${ACCESS_RANK[h.accessType]}"><span class="badge badge-${h.accessType}">${h.accessLabel}</span></td>
+          <td data-value="${KID_RANK[h.kidRating]}"><span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span></td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" data-detail-id="${h.id}">Dettagli</button>
+            <button type="button" class="btn btn-outline btn-sm" data-gpx-id="${h.id}">GPX</button>
+          </td>
+        </tr>
+      `).join('');
+      for (const th of document.querySelectorAll('#compare-table thead th')) th.removeAttribute('aria-sort');
+    }
+
+    function renderMainMap(list) {
+      if (!mainMap) {
+        mainMap = L.map('main-map').setView([-51.8, -71.0], 5);
+        L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+          maxZoom: 17,
+          attribution: '© OpenStreetMap, SRTM | OpenTopoMap'
+        }).addTo(mainMap);
+        mainLayerGroup = L.layerGroup().addTo(mainMap);
+      }
+      mainLayerGroup.clearLayers();
+      const bounds = [];
+      DATA.accommodations.forEach(a => {
+        L.circleMarker(a.coord, { radius: 8, color: '#fff', weight: 2, fillColor: '#6a1b9a', fillOpacity: 0.95 })
+          .bindPopup(`<strong>${a.name}</strong><br>${a.dates}<br>${a.address}`)
+          .addTo(mainLayerGroup);
+      });
+      list.forEach(h => {
+        const col = PHASE_COLORS[h.phaseKey] || '#0f5c8c';
+        L.polyline(h.coords, { color: col, weight: 4, opacity: 0.85 })
+          .bindPopup(`
+            <div style="max-width:240px;">
+              <img src="${h.imageUrl}" alt="${h.name}" style="width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:6px;" referrerpolicy="no-referrer" />
+              <strong>${h.name}</strong><br>
+              ${h.distKm} km • ${h.elevM} m D+<br>
+              ${h.accessLabel}<br>
+              ${KID_TEXT[h.kidRating]}<br>
+              <button type="button" onclick="openDetailById('${h.id}')" style="margin-top:6px;padding:4px 8px;cursor:pointer;">Apri scheda completa</button>
+            </div>
+          `)
+          .addTo(mainLayerGroup);
+        h.coords.forEach(c => bounds.push(c));
+      });
+      setTimeout(() => {
+        mainMap.invalidateSize();
+        if (bounds.length) mainMap.fitBounds(bounds, { padding: [24, 24] });
+      }, 60);
+    }
+
+    function renderSideBySide() {
+      const container = document.getElementById('sbs-container');
+      const items = DATA.hikes.filter(h => state.compareIds.has(h.id));
+      document.getElementById('compare-count').textContent = items.length;
+      if (!items.length) {
+        container.innerHTML = `<div class="strip">Spunta la casella <strong>"Confronta"</strong> sulle schede (fino a 4 gite) per confrontarle fianco a fianco!</div>`;
+        return;
+      }
+      const maxDist = Math.max(...items.map(i => i.distKm), 1);
+      const maxElev = Math.max(...items.map(i => i.elevM), 1);
+      const maxDur = Math.max(...items.map(i => i.durationH), 1);
+      container.innerHTML = `<div class="sbs-grid">${items.map(h => `
+        <div class="sbs-card">
+          <img class="sbs-photo" src="${h.imageUrl}" alt="${h.name}" loading="lazy" referrerpolicy="no-referrer" />
+          <div class="sbs-inner">
+            <div style="display:flex; justify-content:space-between; align-items:start; gap:.4rem; flex-wrap:wrap;">
+              <span class="badge badge-${h.accessType}">${h.accessLabel}</span>
+              <button type="button" class="btn btn-outline btn-sm" data-remove-compare="${h.id}">Rimuovi</button>
+            </div>
+            <h3 style="margin:.45rem 0 .2rem; font-size:1rem;">${h.name}</h3>
+            <div style="font-size:.78rem; color:var(--muted); margin-bottom:.6rem;">${h.phase} • <span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span></div>
+            <div class="bar-wrap">
+              <div class="bar-lbl"><span>Distanza A/R</span><span>${h.distKm} km</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(h.distKm/maxDist*100).toFixed(0)}%"></div></div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-lbl"><span>Dislivello D+</span><span>${h.elevM} m</span></div>
+              <div class="bar-track"><div class="bar-fill elev" style="width:${(h.elevM/maxElev*100).toFixed(0)}%"></div></div>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-lbl"><span>Durata stimata</span><span>${h.durationH} h</span></div>
+              <div class="bar-track"><div class="bar-fill dur" style="width:${(h.durationH/maxDur*100).toFixed(0)}%"></div></div>
+            </div>
+            <div style="font-size:.8rem; margin-top:.65rem; display:flex; flex-direction:column; gap:.45rem;">
+              <div class="access-box ${h.accessType}"><strong>Auto / Accesso:</strong> ${h.accessNote}</div>
+              <div class="kid-box ${h.kidRating}"><strong>Bimba 5 anni:</strong> ${h.kidNote}</div>
+            </div>
+            <div style="margin-top:.75rem; display:flex; gap:.4rem;">
+              <button type="button" class="btn btn-primary btn-sm" data-detail-id="${h.id}">Dettagli & Mappa</button>
+              <button type="button" class="btn btn-outline btn-sm" data-gpx-id="${h.id}">⬇️ GPX</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function openDetailById(id) {
+      const h = DATA.hikes.find(x => x.id === id);
+      if (!h) return;
+      activeDialogHike = h;
+      document.getElementById('dialog-title').textContent = h.name;
+      document.getElementById('dlg-badges').innerHTML = `
+        <span class="badge badge-phase">${h.phase}</span>
+        <span class="badge badge-${h.accessType}">${h.accessLabel}</span>
+        <span class="badge badge-${h.kidRating}">${KID_TEXT[h.kidRating]}</span>
+      `;
+      const imgEl = document.getElementById('dlg-img');
+      imgEl.src = h.imageUrl;
+      imgEl.alt = h.name;
+      imgEl.referrerPolicy = 'no-referrer';
+      document.getElementById('dlg-img-cap').textContent = `📷 ${h.imageCaption || h.name} (Wikimedia Commons)`;
+
+      document.getElementById('dlg-meta').innerHTML = `
+        <div class="dlg-meta-box"><span>Distanza</span><strong>${h.distKm} km</strong></div>
+        <div class="dlg-meta-box"><span>Dislivello D+</span><strong>${h.elevM} m</strong></div>
+        <div class="dlg-meta-box"><span>Durata stimata</span><strong>~${h.durationH} ore</strong></div>
+        <div class="dlg-meta-box"><span>Difficoltà</span><strong>${h.difficulty}</strong></div>
+        <div class="dlg-meta-box"><span>Guida / Ticket</span><strong>${h.guideReq}</strong></div>
+        <div class="dlg-meta-box"><span>Terreno</span><strong>${h.terrain}</strong></div>
+      `;
+      const ab = document.getElementById('dlg-access-box');
+      ab.className = `access-box ${h.accessType}`;
+      ab.innerHTML = `<strong>🚗 Autonomia in Auto a Noleggio (${h.accessLabel}):</strong> ${h.accessNote}`;
+
+      const kb = document.getElementById('dlg-kid-box');
+      kb.className = `kid-box ${h.kidRating}`;
+      kb.innerHTML = `<strong>Valutazione Bimba 5 anni (${h.kidLabel}):</strong> ${h.kidNote}`;
+      document.getElementById('dlg-highlights').textContent = h.highlights;
+      document.getElementById('dlg-notes').textContent = h.notes;
+      document.getElementById('dlg-links').innerHTML = h.links.map(l =>
+        `<a class="portal-pill" href="${l.url}" target="_blank" rel="noopener">🔗 ${l.label} ↗</a>`
+      ).join('');
+
+      const dialog = document.getElementById('detail-dialog');
+      dialog.showModal();
+
+      setTimeout(() => {
+        if (!dlgMap) {
+          dlgMap = L.map('dialog-map');
+          L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, attribution: '© OSM | OpenTopoMap' }).addTo(dlgMap);
+          dlgLayerGroup = L.layerGroup().addTo(dlgMap);
+        }
+        dlgLayerGroup.clearLayers();
+        const line = L.polyline(h.coords, { color: PHASE_COLORS[h.phaseKey] || '#0f5c8c', weight: 5 }).addTo(dlgLayerGroup);
+        L.circleMarker(h.coords[0], { radius: 6, color: '#fff', fillColor: '#2e7d32', fillOpacity: 1 }).bindTooltip('Partenza').addTo(dlgLayerGroup);
+        L.circleMarker(h.coords[h.coords.length - 1], { radius: 6, color: '#fff', fillColor: '#c62828', fillOpacity: 1 }).bindTooltip('Arrivo / Mirador').addTo(dlgLayerGroup);
+        dlgMap.invalidateSize();
+        dlgMap.fitBounds(line.getBounds(), { padding: [24, 24] });
+      }, 60);
+    }
+    window.openDetailById = openDetailById;
+
+    function updateAll() {
+      const filtered = getFiltered();
+      document.getElementById('result-count').textContent = `${filtered.length} di ${DATA.hikes.length} escursioni mostrate`;
+      document.getElementById('compare-count').textContent = state.compareIds.size;
+      const activeCount = [
+        state.phase !== 'all',
+        state.access !== 'all',
+        state.kid !== 'all',
+        state.maxElev < 1500,
+        state.maxDist < 30,
+        state.query.trim().length > 0,
+      ].filter(Boolean).length;
+      const fb = document.getElementById('active-filters-badge');
+      if (fb) fb.textContent = activeCount ? `${activeCount} attivi • ${filtered.length} gite` : `Tutti • ${filtered.length} gite`;
+      renderCards(filtered);
+      renderTable(filtered);
+      renderSideBySide();
+      if (state.view === 'map') renderMainMap(filtered);
+    }
+
+    // Sortable table (modern-web-guidance: invoker commands + Intl.Collator + moveBefore + feature-detected fallbacks)
+    const table = document.getElementById('compare-table');
+    const tbody = document.getElementById('compare-tbody');
+    const sortStatus = document.getElementById('sort-status');
+    const collator = new Intl.Collator('it', { numeric: true, sensitivity: 'base' });
+
+    function reorderRows(rows) {
+      const move = () => {
+        for (const row of rows) {
+          if (typeof tbody.moveBefore === 'function') tbody.moveBefore(row, null);
+          else tbody.appendChild(row);
+        }
+      };
+      if (typeof table.startViewTransition === 'function') {
+        table.startViewTransition(move).finished.catch(() => {});
+      } else {
+        move();
+      }
+    }
+
+    function sortBy(button) {
+      const th = button.closest('th');
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+      for (const h of table.tHead.rows[0].cells) h.removeAttribute('aria-sort');
+      th.setAttribute('aria-sort', dir);
+      const idx = th.cellIndex;
+      const type = th.dataset.type;
+      const factor = dir === 'ascending' ? 1 : -1;
+      const val = r => r.cells[idx].dataset.value ?? r.cells[idx].textContent.trim();
+      const rows = [...tbody.rows].sort((a, b) =>
+        factor * (type === 'number' ? Number(val(a)) - Number(val(b)) : collator.compare(val(a), val(b)))
+      );
+      reorderRows(rows);
+      sortStatus.textContent = `Ordinato per ${button.textContent.trim()}, ${dir === 'ascending' ? 'crescente' : 'decrescente'}, ${rows.length} righe`;
+    }
+
+    table.addEventListener('command', (e) => { if (e.command === '--sort') sortBy(e.source); });
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      for (const btn of table.tHead.querySelectorAll('button[command="--sort"]')) {
+        btn.addEventListener('click', () => sortBy(btn));
+      }
+    }
+
+    // Native <dialog> close reset + light-dismiss fallback for browsers without closedby (Safari)
+    const detailDialog = document.getElementById('detail-dialog');
+    detailDialog.addEventListener('close', () => { detailDialog.returnValue = ''; });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, d) => {
+        const r = d.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      detailDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, detailDialog); });
+      detailDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, detailDialog)) detailDialog.close(); });
+    }
+
+    // Event bindings
+    document.getElementById('phase-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-phase]');
+      if (!btn) return;
+      state.phase = btn.dataset.phase;
+      renderFilterPills();
+      updateAll();
+    });
+    document.getElementById('access-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-access]');
+      if (!btn) return;
+      state.access = btn.dataset.access;
+      renderFilterPills();
+      updateAll();
+    });
+    document.getElementById('kid-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-kid]');
+      if (!btn) return;
+      state.kid = btn.dataset.kid;
+      renderFilterPills();
+      updateAll();
+    });
+    document.getElementById('btn-auto-top').addEventListener('click', () => {
+      if (state.access === 'autonoma' && state.kid === 'top') {
+        state.access = 'all';
+        state.kid = 'all';
+      } else {
+        state.access = 'autonoma';
+        state.kid = 'top';
+      }
+      renderFilterPills();
+      updateAll();
+    });
+    document.getElementById('search-input').addEventListener('input', (e) => { state.query = e.target.value; updateAll(); });
+    document.getElementById('elev-range').addEventListener('input', (e) => {
+      state.maxElev = Number(e.target.value);
+      document.getElementById('elev-val').textContent = `${state.maxElev} m`;
+      updateAll();
+    });
+    document.getElementById('dist-range').addEventListener('input', (e) => {
+      state.maxDist = Number(e.target.value);
+      document.getElementById('dist-val').textContent = `${state.maxDist} km`;
+      updateAll();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        ['cards', 'table', 'map', 'compare'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== state.view);
+        });
+        if (state.view === 'map') renderMainMap(getFiltered());
+      });
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const dBtn = e.target.closest('[data-detail-id]');
+      if (dBtn) { openDetailById(dBtn.dataset.detailId); return; }
+      const gBtn = e.target.closest('[data-gpx-id]');
+      if (gBtn) {
+        const h = DATA.hikes.find(x => x.id === gBtn.dataset.gpxId);
+        if (h) downloadGpx(h);
+        return;
+      }
+      const rmBtn = e.target.closest('[data-remove-compare]');
+      if (rmBtn) {
+        state.compareIds.delete(rmBtn.dataset.removeCompare);
+        updateAll();
+      }
+    });
+
+    document.body.addEventListener('change', (e) => {
+      const cb = e.target.closest('input[data-compare-id]');
+      if (!cb) return;
+      const id = cb.dataset.compareId;
+      if (cb.checked) {
+        if (state.compareIds.size >= 4) {
+          cb.checked = false;
+          alert('Puoi confrontare al massimo 4 escursioni affiancate. Rimuovine una prima di aggiungerne un\'altra.');
+          return;
+        }
+        state.compareIds.add(id);
+      } else {
+        state.compareIds.delete(id);
+      }
+      renderSideBySide();
+      document.getElementById('compare-count').textContent = state.compareIds.size;
+    });
+
+    document.getElementById('dlg-download-gpx').addEventListener('click', () => {
+      if (activeDialogHike) downloadGpx(activeDialogHike);
+    });
+
+    // On mobile (< 768px), collapse top panels initially so hike cards are immediately visible
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      document.getElementById('accom-panel').open = false;
+      document.getElementById('filters-panel').open = false;
+    }
+
+    renderKPIs();
+    renderAccommodations();
+    renderFilterPills();
+    updateAll();
+  </script>
+</body>
+</html>
